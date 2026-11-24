@@ -1,0 +1,24 @@
+{
+  "name": "Simpson 228 漏电流表智能读数器",
+  "short_name": "Simpson 228",
+  "description": "严格依据 Simpson Model 228 官方说明书 (06-115537 Ed.8) 的智能拍照寻针读数、量程换算、OUTPUT 端口计算与安规测试台账工具。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1120'/%3E%3Crect x='14' y='14' width='164' height='164' rx='30' fill='none' stroke='%23334155' stroke-width='4'/%3E%3Cpath d='M36 112 A66 66 0 0 1 156 112' fill='none' stroke='%2338bdf8' stroke-width='8' stroke-linecap='round'/%3E%3Cline x1='96' y1='138' x2='130' y2='72' stroke='%23fbbf24' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='96' cy='138' r='10' fill='%23fbbf24'/%3E%3Ctext x='96' y='170' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='26' fill='%23f8fafc'%3E228%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b1120'/%3E%3Crect x='32' y='32' width='448' height='448' rx='76' fill='none' stroke='%23334155' stroke-width='10'/%3E%3Cpath d='M96 300 A176 176 0 0 1 416 300' fill='none' stroke='%2338bdf8' stroke-width='20' stroke-linecap='round'/%3E%3Cline x1='256' y1='368' x2='348' y2='190' stroke='%23fbbf24' stroke-width='16' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='368' r='26' fill='%23fbbf24'/%3E%3Ctext x='256' y='452' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='68' fill='%23f8fafc'%3E228%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,4609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Simpson 228" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M13 38 A22 22 0 0 1 51 38' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='45' x2='43' y2='24' stroke='%23fbbf24' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='45' r='3.5' fill='%23fbbf24'/%3E%3Ctext x='32' y='57' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='11' fill='%23f8fafc'%3E228%3C/text%3E%3C/svg%3E" />
+  <title>Simpson 228 漏电流表智能读数器 · Pro</title>
+  <style>
+    :root {
+      --bg-page: #edf1f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f5f7fa;
+      --bg-bezel: #111827;
+      --bg-bezel-elevated: #1b2434;
+      --border-light: #dce3ec;
+      --border-mid: #cbd5e1;
+      --border-dark: #2c384e;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #1d4ed8;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-emerald-deep: #047857;
+      --accent-amber: #f59e0b;
+      --accent-amber-deep: #b45309;
+      --accent-rose: #f43f5e;
+      --accent-rose-deep: #be123c;
+      --accent-indigo: #4f46e5;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+      --shadow-bezel: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 34px -10px rgba(15, 23, 42, 0.35);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.05), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.05), transparent 32%),
+        var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================= Header ================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #1e293b 0%, #0b1120 100%);
+      border: 1px solid #334155;
+      color: #fbbf24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-badge small {
+      font-size: 7.5px;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-warning {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-ghost-blue {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .btn-ghost-blue:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .btn-ghost-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-ghost-active:hover {
+      background: #1e293b;
+    }
+
+    /* ================= Main Container ================= */
+    .main-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-pad {
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-title-xs {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ================= Collapsible Info Panels ================= */
+    .info-panel {
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    table.data-table thead th {
+      padding: 10px 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    table.data-table tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    table.data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .guide-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .guide-block h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+
+    .guide-block p {
+      margin: 0 0 6px;
+      line-height: 1.55;
+    }
+
+    /* ================= Main Grid ================= */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* ================= Step 1: Range Selector ================= */
+    .range-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .segmented-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eef2f7;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .segmented-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 0 6px 0 8px;
+    }
+
+    .resp-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .resp-btn.active {
+      background: #ffffff;
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .range-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .range-btn {
+      position: relative;
+      padding: 10px 6px 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-light);
+      background: #f8fafc;
+      text-align: center;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .range-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .range-btn .rb-cat {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .range-btn .rb-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .range-btn .rb-meta {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .range-btn[data-kind="volts"].active {
+      background: linear-gradient(160deg, #312e81 0%, #1e1b4b 100%);
+      border-color: #4338ca;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.28);
+    }
+
+    .range-btn[data-kind="burn"].active {
+      background: linear-gradient(160deg, #92400e 0%, #451a03 100%);
+      border-color: #d97706;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.26);
+    }
+
+    .range-btn[data-kind="shock"].active {
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      border-color: #0f172a;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.26);
+    }
+
+    .range-btn.active .rb-cat { color: #cbd5e1; }
+    .range-btn.active .rb-val { color: #ffffff; }
+    .range-btn.active .rb-meta {
+      background: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+
+    .network-hint-bar {
+      margin-top: 10px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* ================= Step 2: Instrument Bezel ================= */
+    .meter-bezel {
+      background: linear-gradient(180deg, #1b2230 0%, #0f141e 100%);
+      border: 1px solid #263144;
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      box-shadow: var(--shadow-bezel);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #e2e8f0;
+    }
+
+    .bezel-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .left-mode-switch {
+      display: inline-flex;
+      background: #0b1019;
+      border: 1px solid #263144;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .left-tab {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .left-tab:hover {
+      color: #f8fafc;
+    }
+
+    .left-tab.active {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.42);
+    }
+
+    .bezel-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .photo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-dark {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f1f5f9;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-dark:hover {
+      background: #2b3a52;
+      border-color: #475569;
+    }
+
+    .btn-dark-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .btn-dark-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-dark-emerald {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-dark-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-dark-amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .btn-dark-amber:hover {
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    .photo-dropzone {
+      border: 2px dashed #475569;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 25%, rgba(37, 99, 235, 0.08), rgba(15, 23, 42, 0.72));
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .photo-dropzone:hover, .photo-dropzone.dragover {
+      border-color: #60a5fa;
+      background: radial-gradient(circle at 50% 25%, rgba(37, 99, 235, 0.16), rgba(15, 23, 42, 0.85));
+    }
+
+    .drop-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin: 0 auto 12px;
+    }
+
+    .drop-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .drop-desc {
+      margin: 8px auto 0;
+      max-width: 480px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .drop-badges {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .drop-badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 11px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #070b12;
+      border: 1px solid #334155;
+    }
+
+    .photo-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .cv-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: auto;
+      max-width: calc(100% - 20px);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+      pointer-events: none;
+    }
+
+    .cv-status-pill.warn {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-dark);
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .cv-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dark);
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    /* ================= Virtual SVG Dial ================= */
+    .meter-face {
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      background:
+        radial-gradient(ellipse at 50% 94%, #ffffff 0%, #faf8f2 68%, #ede9dd 100%);
+      box-shadow: inset 0 4px 16px rgba(15, 23, 42, 0.16);
+      position: relative;
+    }
+
+    .dial-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .needle-smooth {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ================= Shared Slider & Stepper ================= */
+    .slider-panel {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .step-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: #334155;
+    }
+
+    /* ================= Right Column: Digital Readout ================= */
+    .readout-screen {
+      background: linear-gradient(180deg, #0b1220 0%, #111c30 100%);
+      color: #f8fafc;
+      padding: 18px;
+      border-top-left-radius: calc(var(--radius-lg) - 1px);
+      border-top-right-radius: calc(var(--radius-lg) - 1px);
+    }
+
+    .readout-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-range {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-pass {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-fail {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.6);
+      color: #fda4af;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-info-dark {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .btn-copy-dark {
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .btn-copy-dark:hover {
+      background: #334155;
+    }
+
+    .primary-value-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary-value-num {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #34d399;
+    }
+
+    .primary-value-num.is-fail {
+      color: #fb7185;
+    }
+
+    .primary-value-unit {
+      font-size: 16px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    /* Limit Bar */
+    .limit-bar-box {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .limit-bar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .limit-select {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .limit-custom-input {
+      width: 68px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .limit-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .limit-fill {
+      height: 100%;
+      width: 0%;
+      background: #10b981;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .limit-fill.warn { background: #f59e0b; }
+    .limit-fill.fail { background: #f43f5e; }
+
+    .peak-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .peak-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .peak-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fb7185;
+    }
+
+    .peak-mode-group {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 2px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+
+    .peak-mode-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .peak-mode-btn.active {
+      background: #475569;
+      color: #ffffff;
+    }
+
+    .readout-meta {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* Advice Banner */
+    .advice-banner {
+      padding: 10px 14px;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .advice-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #92400e;
+    }
+
+    .btn-amber {
+      flex-shrink: 0;
+      border: none;
+      background: #f59e0b;
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .btn-amber:hover {
+      background: #d97706;
+    }
+
+    /* Sub-tabs inside Right Card */
+    .subtab-bar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .summary-pill {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      background: #eef2f7;
+    }
+
+    .chip-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .subchips-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .sub-chip-btn {
+      padding: 6px 0;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      color: #334155;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .sub-chip-btn:hover:not(:disabled) {
+      background: #eef2f7;
+    }
+
+    .sub-chip-btn.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .sub-chip-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .inputs-3col {
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .output-result-box {
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .overload-box {
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    /* ================= Quick Record Bar ================= */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-tag {
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .preset-tag:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent-blue);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-danger-outline {
+      border: 1px solid #fecdd3;
+      background: #ffffff;
+      color: #e11d48;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fff1f2;
+    }
+
+    .btn-danger-solid {
+      border: 1px solid #e11d48;
+      background: #e11d48;
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-chip.pass { background: #d1fae5; color: #065f46; }
+    .status-chip.fail { background: #ffe4e6; color: #9f1239; }
+    .status-chip.neutral { background: #f1f5f9; color: #475569; }
+
+    /* ================= Toast ================= */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+
+    .toast-item.warn {
+      background: #b45309;
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= Print / PDF Report ================= */
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .app-header,
+      .no-print,
+      #cheatSheetPanel,
+      #manualGuidePanel,
+      .workbench-grid,
+      .toast-container {
+        display: none !important;
+      }
+      .main-wrap {
+        max-width: 100%;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #0f172a;
+      }
+      .print-hide-col {
+        display: none !important;
+      }
+    }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 1024px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .main-wrap {
+        padding: 12px;
+        gap: 14px;
+      }
+      .range-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .subchips-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .primary-value-num {
+        font-size: 34px;
+      }
+      .header-inner {
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">
+          <span>228</span>
+          <small>PRO</small>
+        </div>
+        <div>
+          <h1 class="brand-title">Simpson 228 漏电流表智能读数器</h1>
+          <p class="brand-sub">端点透视弧线插值 + 双侧脊线寻针 · 严格依据官方说明书 (06-115537 Ed.8)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill-warning">
+          <span class="pill-dot"></span>
+          用完请旋至 OFF 关机
+        </span>
+        <button id="btnToggleCheatSheet" type="button" class="btn-ghost">Table 2 量程速查表</button>
+        <button id="btnToggleManualGuide" type="button" class="btn-ghost btn-ghost-blue">官方操作规范</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- Collapsible Cheat Sheet (Official Table 2) -->
+    <section id="cheatSheetPanel" class="card info-panel hidden">
+      <div class="section-head">
+        <div>
+          <strong style="font-size: 13.5px;">官方说明书 Table 2：量程、刻度、倍率、精度与分度值核对表</strong>
+          <div style="font-size: 11.5px; color: var(--ink-muted); margin-top: 2px;">
+            来源：Simpson Model 228 Instruction Manual (Part No. 06-115537 Ed.8) 第 9、11、12 页
+          </div>
+        </div>
+        <button id="btnCloseCheatSheet" type="button" class="btn-ghost">收起</button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>旋钮档位</th>
+              <th>表盘刻度弧</th>
+              <th>倍率</th>
+              <th>总小格</th>
+              <th>每格实际值</th>
+              <th>满量程 (RMS / PEAK)</th>
+              <th>OUTPUT (1V RMS)</th>
+              <th>精度 (@60Hz)</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono-num">
+            <tr>
+              <td style="font-family:var(--font-sans);font-weight:700;">SHOCK .3 MIU</td>
+              <td style="font-family:var(--font-sans);">外弧下排 0–3.0</td>
+              <td style="color:var(--accent-blue);font-weight:700;">× 0.1</td>
+              <td>60 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">0.005 MIU</td>
+              <td>0.300 / 0.424 MIU</td>
+              <td>0.3 MIU / V</td>
+              <td>REACT ±2% · LET GO ±2.5%</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-sans);font-weight:700;">SHOCK 1 MIU</td>
+              <td style="font-family:var(--font-sans);">中弧上排 0–1.0</td>
+              <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
+              <td>50 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">0.020 MIU</td>
+              <td>1.000 / 1.414 MIU</td>
+              <td>1.0 MIU / V</td>
+              <td>REACT ±2% · LET GO ±2.5%</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-sans);font-weight:700;">SHOCK 3 MIU</td>
+              <td style="font-family:var(--font-sans);">外弧下排 0–3.0</td>
+              <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
+              <td>60 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">0.050 MIU</td>
+              <td>3.000 / 4.243 MIU</td>
+              <td>3.0 MIU / V</td>
+              <td>REACT ±2% · LET GO ±2.5%</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-sans);font-weight:700;">SHOCK 10 MIU</td>
+              <td style="font-family:var(--font-sans);">中弧上排 0–1.0</td>
+              <td style="color:var(--accent-blue);font-weight:700;">× 10</td>
+              <td>50 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">0.200 MIU</td>
+              <td>10.00 / 14.14 MIU</td>
+              <td>10.0 MIU / V</td>
+              <td>REACT ±2% · LET GO ±2.5%</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-sans);font-weight:700;">BURN HAZARD</td>
+              <td style="font-family:var(--font-sans);">外弧上排 0–100 mA</td>
+              <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
+              <td>50 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">2.0 mA</td>
+              <td>100.0 mA RMS</td>
+              <td>100 mA / V</td>
+              <td>±2% FS (±2.0 mA)</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-sans);font-weight:700;">VOLTS 300V</td>
+              <td style="font-family:var(--font-sans);">内弧下排 0–300 V</td>
+              <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
+              <td>60 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">5.0 V</td>
+              <td>300.0 V RMS</td>
+              <td>—</td>
+              <td>±3% FS (±9.0 V)*</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding: 9px 14px; background: #f8fafc; font-size: 11.5px; color: var(--ink-muted);">
+        * VOLTS 档 20Hz–1kHz 基准精度 ±3% FS @60Hz（每增加 100Hz 另加 ±1%）；电流档频响 20Hz–200kHz。
+      </div>
+    </section>
+
+    <!-- Collapsible Official Manual Guide -->
+    <section id="manualGuidePanel" class="card info-panel hidden" style="border-color: #bfdbfe;">
+      <div class="section-head" style="background: #eff6ff; border-bottom-color: #bfdbfe;">
+        <strong style="font-size: 13.5px; color: #1e3a8a;">官方操作手册核心规范（第 7 节测试流程 & 第 10 节非正弦波 / 过载核查）</strong>
+        <button id="btnCloseManualGuide" type="button" class="btn-ghost btn-ghost-blue">收起</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-block">
+          <h3>1. 标准测试顺序（第 7.1–7.6 节）</h3>
+          <p>① <b>OFF 态机械调零</b> → 切至 <b>BATT.</b> 确认指针落入 BATT. OK 区间。</p>
+          <p>② 先测 <b>VOLTS (0–300V)</b> 确认无异常对地高压或短路。</p>
+          <p>③ 再测 <b>BURN HAZARD (0–100mA)</b>（手册灼伤参考限值 70 mA RMS）。</p>
+          <p>④ 再测 <b>SHOCK HAZARD</b>：务必从 <b>10 MIU</b> 起测；若指针低于满偏 <b>1/3</b>，切至更小档位让指针落在 <b>上 2/3 区域</b>。</p>
+          <p>⑤ 切换 <b>SW2 极性反转</b> 并在闭合 SW1 后 5 秒内及温升稳定阶段复测。</p>
+        </div>
+        <div class="guide-block">
+          <h3>2. 非正弦波与防过载核查（第 10 节）</h3>
+          <p>表盘红色 <b>MIU PEAK 刻度仅适用于纯正弦波</b>（按 1 MIU PEAK = 0.707 MIU RMS 刻画）。</p>
+          <p>测量<b>开关电源/变频脉冲等非正弦波</b>时，须用示波器接面板右上角 <b>OUTPUT（+ / ⊥）</b>（满偏输出 <b>1 V RMS</b>，负载 1MΩ / 12pF）。</p>
+          <p><b>防内部放大器过载：</b>在右侧「过载双档核验」中锁定当前读数后切高一档复测，两档换算一致才说明未过载。</p>
+        </div>
+        <div class="guide-block">
+          <h3>3. 等效网络与安全维护（第 3/6/8 节）</h3>
+          <p><b>防接地环路：</b>OUTPUT 接地端与 INPUT 接地端内部相连，外接示波器切勿重复将探头地夹接大地。</p>
+          <p><b>等效网络参数：</b>REACT (1MΩ // 10pF)、LET GO (1MΩ // 62pF)、BURN (1MΩ // 1pF)。</p>
+          <p><b>耗材规格：</b>两节 9V 碱性电池 (NEDA 1604A)；保险丝 0.1A / 250V (Littlefuse 312.1)。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workbench Grid -->
+    <div class="workbench-grid">
+
+      <!-- Left Column: Range Selector + Bezel (Photo & Virtual Dial) -->
+      <div class="col-stack">
+
+        <!-- Step 1: Function Select -->
+        <section class="card card-pad">
+          <div class="range-header">
+            <span class="section-title-xs">① 选择面板量程档位 (FUNCTION SELECT)</span>
+            <div id="responseGroup" class="segmented-light">
+              <span class="segmented-label">RESPONSE:</span>
+              <button type="button" data-response="REACT." class="resp-btn active">REACT.</button>
+              <button type="button" data-response="LET GO" class="resp-btn">LET GO</button>
+            </div>
+          </div>
+
+          <div class="range-grid" id="rangeButtons">
+            <button type="button" data-range="volts_300" data-kind="volts" class="range-btn">
+              <span class="rb-cat">VOLTS</span>
+              <span class="rb-val">300V</span>
+              <span class="rb-meta">内 0–300 · ×1</span>
+            </button>
+            <button type="button" data-range="burn_100" data-kind="burn" class="range-btn">
+              <span class="rb-cat">BURN</span>
+              <span class="rb-val">100 mA</span>
+              <span class="rb-meta">外上 0–100 · ×1</span>
+            </button>
+            <button type="button" data-range="miu_10" data-kind="shock" class="range-btn">
+              <span class="rb-cat">SHOCK</span>
+              <span class="rb-val">10 MIU</span>
+              <span class="rb-meta">中 0–1.0 · ×10</span>
+            </button>
+            <button type="button" data-range="miu_3" data-kind="shock" class="range-btn">
+              <span class="rb-cat">SHOCK</span>
+              <span class="rb-val">3 MIU</span>
+              <span class="rb-meta">外下 0–3.0 · ×1</span>
+            </button>
+            <button type="button" data-range="miu_1" data-kind="shock" class="range-btn">
+              <span class="rb-cat">SHOCK</span>
+              <span class="rb-val">1 MIU</span>
+              <span class="rb-meta">中 0–1.0 · ×1</span>
+            </button>
+            <button type="button" data-range="miu_03" data-kind="shock" class="range-btn active">
+              <span class="rb-cat">SHOCK</span>
+              <span class="rb-val">.3 MIU</span>
+              <span class="rb-meta">外下 0–3.0 · ×0.1</span>
+            </button>
+          </div>
+
+          <div class="network-hint-bar">
+            <span id="networkSpecText">等效网络：REACT. (1MΩ // 10pF) ｜ 精度 ±2% FS @60Hz</span>
+            <span id="rangeScaleQuickTip" class="font-mono-num" style="color:var(--accent-blue);font-weight:700;">读取：外弧下排 0–3.0 × 0.1</span>
+          </div>
+        </section>
+
+        <!-- Step 2: Meter Bezel -->
+        <section class="meter-bezel">
+          <div class="bezel-topbar">
+            <div class="left-mode-switch">
+              <button type="button" id="btnLeftPhotoMode" class="left-tab active">
+                <span>📷</span>
+                <span>拍照 / 传图识别指针</span>
+              </button>
+              <button type="button" id="btnLeftDialMode" class="left-tab">
+                <span>🎚️</span>
+                <span>模拟表盘直读</span>
+              </button>
+            </div>
+            <label class="bezel-check-label" title="开启后指针滑块/拖拽将按 0.5 格步进吸附；拍照识别默认使用连续亚像素精准对齐">
+              <input id="chkSnapHalf" type="checkbox" />
+              <span>0.5 格取整吸附</span>
+            </label>
+          </div>
+
+          <input id="inputCameraFile" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="inputUploadFile" type="file" accept="image/*" class="hidden" />
+
+          <!-- Photo Recognition Workspace -->
+          <div id="leftPhotoPanel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="photo-toolbar">
+              <div class="toolbar-group">
+                <button id="btnOpenCamera" type="button" class="btn-dark btn-dark-primary">📷 拍照识别</button>
+                <button id="btnOpenUpload" type="button" class="btn-dark">🖼️ 上传照片</button>
+                <button id="btnLoadDemoPhoto" type="button" class="btn-dark btn-dark-amber" title="生成含轻微透视与调零螺丝轴心的高清仿真表盘测试图">🧪 仿真测试图</button>
+                <button id="btnAutoDetect" type="button" class="btn-dark btn-dark-emerald hidden">✨ 重新寻针</button>
+              </div>
+              <div class="toolbar-group">
+                <button id="btnToggleContrast" type="button" class="btn-dark hidden" title="暗光/反光照片对比度增强">🔆 增强</button>
+                <button id="btnResetAnchors" type="button" class="btn-dark hidden">重置锚点</button>
+                <button id="btnRotatePhoto" type="button" class="btn-dark hidden" title="顺时针旋转90°">↻ 旋转</button>
+              </div>
+            </div>
+
+            <div id="photoDropZone" class="photo-dropzone">
+              <div class="drop-icon">📷</div>
+              <div class="drop-title">点击拍照、上传表盘照片，或直接拖拽 / Ctrl+V 粘贴图片</div>
+              <p class="drop-desc">
+                采用 <b style="color:#f8fafc;">端点半径透视插值 + 螺丝中心定轴</b> 算法：
+                把黄色 <b style="color:#fbbf24;">轴</b> 对准下方调零螺丝中心、绿色 <b style="color:#34d399;">0</b> 与红色 <b style="color:#fb7185;">满</b> 对准外弧左右端，蓝色识别线将 <b style="color:#38bdf8;">严丝合缝穿过两端并贴合黑色指针</b>。
+              </p>
+              <div class="drop-badges">
+                <span class="drop-badge">双侧暗脊线防边框阴影误判</span>
+                <span class="drop-badge">左右透视半径自动插值</span>
+                <span class="drop-badge">3.5× 放大镜微调</span>
+              </div>
+            </div>
+
+            <div id="photoCanvasWrap" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+              <div class="canvas-stage">
+                <canvas id="photoCanvas" class="photo-canvas"></canvas>
+                <div id="cvStatusBadge" class="cv-status-pill">已锁定黑色指针</div>
+              </div>
+
+              <div class="legend-bar">
+                <span class="legend-item"><span class="dot-swatch" style="background:#34d399;"></span><b>0</b> 外弧左端 0 刻度</span>
+                <span class="legend-item"><span class="dot-swatch" style="background:#fbbf24;"></span><b>轴</b> 下方调零螺丝中心</span>
+                <span class="legend-item"><span class="dot-swatch" style="background:#fb7185;"></span><b>满</b> 外弧右端满偏刻度</span>
+                <span class="legend-item" id="legendMidItem"><span class="dot-swatch" style="background:#a78bfa;"></span><b>中</b> 50% 中点校准</span>
+                <span class="legend-item"><span class="dot-swatch" style="background:#22d3ee;"></span><b>针</b> 指针位置（拖动时右上/左上角显示 3.5× 放大镜）</span>
+              </div>
+
+              <div class="cv-meta-bar">
+                <span id="cvAngleInfo" class="font-mono-num">等待校准…</span>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+                  <label class="bezel-check-label">
+                    <input id="chkAutoTrackOnCalib" type="checkbox" checked />
+                    <span>校准后自动追针</span>
+                  </label>
+                  <label class="bezel-check-label">
+                    <input id="chkUseMidCalib" type="checkbox" />
+                    <span>中(50%)非线性校准</span>
+                  </label>
+                  <label class="bezel-check-label">
+                    <input id="chkManualPivot" type="checkbox" checked />
+                    <span>螺丝中心定轴心</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Virtual Simpson 228 SVG Dial -->
+          <div id="leftDialPanel" class="hidden">
+            <div class="meter-face">
+              <svg id="meterSvg" viewBox="0 0 520 310" class="dial-svg" role="img" aria-label="Simpson 228 交互式模拟表盘">
+                <defs>
+                  <linearGradient id="glassGlare" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.42)" />
+                    <stop offset="42%" stop-color="rgba(255,255,255,0.06)" />
+                    <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+                  </linearGradient>
+                  <linearGradient id="needleBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0f172a" />
+                    <stop offset="50%" stop-color="#334155" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </linearGradient>
+                </defs>
+                <g id="svgScales"></g>
+                <!-- Mirror Arc for Anti-Parallax Realism -->
+                <path d="M 103 139 A 206 206 0 0 1 417 139" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="6" />
+                <g id="svgNeedlePivotWrap" style="transform-origin: 260px 294px;">
+                  <!-- Needle Shadow -->
+                  <polygon points="258.5,294 261.5,294 260.4,54 259.6,54" fill="rgba(15,23,42,0.16)" transform="translate(2.5, 2.5)" />
+                  <!-- Tapered Knife-Edge Black Needle -->
+                  <polygon points="258.2,294 261.8,294 260.5,53 259.5,53" fill="url(#needleBodyGrad)" />
+                  <!-- Red Tip Indicator -->
+                  <polygon points="259.35,88 260.65,88 260.35,53 259.65,53" fill="#dc2626" />
+                </g>
+                <!-- Slotted Zero-Adjust Black Screw Hub -->
+                <circle cx="260" cy="294" r="14" fill="#18181b" stroke="#52525b" stroke-width="2" />
+                <circle cx="260" cy="294" r="9.5" fill="#27272a" />
+                <line x1="252" y1="291" x2="268" y2="297" stroke="#09090b" stroke-width="2.6" stroke-linecap="round" />
+                <polygon points="0,0 520,0 520,160 0,235" fill="url(#glassGlare)" pointer-events="none" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Shared Fine Slider & Stepper -->
+          <div class="slider-panel">
+            <div class="slider-row">
+              <span class="font-mono-num" style="font-size:11px;color:#94a3b8;width:30px;">0%</span>
+              <input id="deflectionSlider" type="range" min="0" max="60" step="0.1" value="30" aria-label="指针格数滑块" />
+              <span id="sliderMaxLabel" class="font-mono-num" style="font-size:11px;color:#94a3b8;width:46px;text-align:right;">60格</span>
+            </div>
+            <div class="step-bar">
+              <div class="step-group">
+                <button type="button" data-step="-5" class="step-btn">-5格</button>
+                <button type="button" data-step="-1" class="step-btn">-1格</button>
+                <button type="button" data-step="-0.5" class="step-btn">-0.5格</button>
+              </div>
+              <button type="button" id="btnZero" class="step-btn" style="background:#0f172a;color:#cbd5e1;">归零</button>
+              <div class="step-group">
+                <button type="button" data-step="0.5" class="step-btn">+0.5格</button>
+                <button type="button" data-step="1" class="step-btn">+1格</button>
+                <button type="button" data-step="5" class="step-btn">+5格</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Live Readout + Fast Picker / OUTPUT + Logger -->
+      <div class="col-stack">
+
+        <section class="card" style="overflow:hidden;">
+          <!-- Dark OLED Readout Screen -->
+          <div class="readout-screen">
+            <div class="readout-top">
+              <div class="badge-row">
+                <span id="activeRangeBadge" class="badge-range">SHOCK .3 MIU · REACT.</span>
+                <span id="limitStatusBadge" class="badge-pass">合格 PASS</span>
+              </div>
+              <button id="btnCopyReading" type="button" class="btn-copy-dark">复制读数</button>
+            </div>
+
+            <div class="primary-value-row">
+              <span id="readoutPrimary" class="primary-value-num font-mono-num">0.1500</span>
+              <span id="readoutUnit" class="primary-value-unit">MIU RMS</span>
+            </div>
+
+            <!-- Safety Limit Judgement Bar -->
+            <div id="limitBarBox" class="limit-bar-box">
+              <div class="limit-bar-head">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>安规限值标准：</span>
+                  <select id="selectLimitPreset" class="limit-select" aria-label="安规限值标准选择">
+                    <option value="ansi_05">ANSI C101.1 (≤0.50 MIU)</option>
+                    <option value="ul_075">UL 便携设备 (≤0.75 MIU)</option>
+                    <option value="iec_35">IEC I类设备 (≤3.50 MIU)</option>
+                    <option value="burn_70">BURN 灼伤限值 (≤70.0 mA)</option>
+                    <option value="custom">自定义限值</option>
+                    <option value="off">关闭判定</option>
+                  </select>
+                  <input id="inputCustomLimit" type="number" step="any" min="0" value="0.5" class="limit-custom-input font-mono-num hidden" aria-label="自定义限值" />
+                </div>
+                <span id="limitRatioText" class="font-mono-num">占限值 30.0%</span>
+              </div>
+              <div class="limit-track">
+                <div id="limitProgressFill" class="limit-fill" style="width:30%;"></div>
+              </div>
+            </div>
+
+            <!-- Peak Row (MIU Only) -->
+            <div id="peakRow" class="peak-box">
+              <div class="peak-row">
+                <div>
+                  <div style="font-size:11px;color:#94a3b8;">对应正弦峰值 (仅纯正弦波有效)</div>
+                  <div style="display:flex;align-items:baseline;gap:6px;margin-top:2px;">
+                    <span id="readoutPeak" class="peak-num font-mono-num">0.2122</span>
+                    <span style="font-size:11.5px;color:#94a3b8;">MIU PEAK</span>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:11px;color:#94a3b8;margin-bottom:3px;">峰值系数</div>
+                  <div class="peak-mode-group">
+                    <button type="button" data-peakmode="dial0707" class="peak-mode-btn active" title="表盘标注: 1 MIU PEAK = 0.707 MIU RMS">÷0.707</button>
+                    <button type="button" data-peakmode="sqrt2" class="peak-mode-btn" title="精确正弦峰值因子 √2">×√2</button>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:6px;font-size:11px;color:#fcd34d;">
+                提示：非正弦波切勿直读表盘 Peak，请切到下方「OUTPUT 端口换算」接示波器测量。
+              </div>
+            </div>
+
+            <div class="readout-meta font-mono-num">
+              <span id="readoutScaleDesc">外弧下排 0–3.0 × 0.1 ｜ 每格 0.005 MIU</span>
+              <span id="readoutTolerance">精度 ±0.006 (2% FS @60Hz)</span>
+            </div>
+          </div>
+
+          <!-- Official Manual Auto-Range Suggestion -->
+          <div id="rangeAdviceBanner" class="advice-banner hidden">
+            <span id="rangeAdviceText" class="advice-text"></span>
+            <button id="btnApplyAdvice" type="button" class="btn-amber">一键切换</button>
+          </div>
+
+          <!-- Sub-Tabs -->
+          <div class="subtab-bar">
+            <div class="segmented-light">
+              <button type="button" id="tabDialMode" class="mode-tab active">表盘格数速算</button>
+              <button type="button" id="tabOutputMode" class="mode-tab">OUTPUT 换算</button>
+              <button type="button" id="tabOverloadMode" class="mode-tab">过载双档核验</button>
+            </div>
+            <span id="positionSummaryShort" class="font-mono-num" style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);">30 / 60 格</span>
+          </div>
+
+          <!-- Panel A: Fast Tick Picker -->
+          <div id="panelDialMode" class="card-pad" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="summary-pill">
+              <span style="color:var(--ink-muted);">当前指针位置</span>
+              <span id="positionSummary" class="font-mono-num" style="font-weight:700;">大刻度 1.5 后 +0 格（共 30 / 60 格）</span>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:700;">② 快速点选：先点左侧大刻度</span>
+                <span id="majorHint" class="font-mono-num" style="font-size:11px;color:var(--ink-muted);">外弧下排 0–3.0（60 格）</span>
+              </div>
+              <div id="majorChips" class="chips-wrap"></div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:700;">再点往右多出的小格数</span>
+                <span id="subHint" class="font-mono-num" style="font-size:11px;color:var(--ink-muted);">每格 = 0.005 MIU</span>
+              </div>
+              <div id="subChips" class="subchips-grid"></div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-secondary);cursor:pointer;">
+                  <input id="chkPlusHalf" type="checkbox" />
+                  <span>再加半格 (+0.5 格)</span>
+                </label>
+                <span id="halfTickValHint" class="font-mono-num" style="font-size:11px;color:var(--ink-muted);">+0.0025 MIU</span>
+              </div>
+            </div>
+
+            <div class="inputs-3col">
+              <div>
+                <label for="inputTotalTicks" class="field-label">总小格数</label>
+                <input id="inputTotalTicks" type="number" step="0.1" min="0" class="field-input font-mono-num" />
+              </div>
+              <div>
+                <label for="inputDialRaw" class="field-label">表盘直读值</label>
+                <input id="inputDialRaw" type="number" step="any" min="0" class="field-input font-mono-num" />
+              </div>
+              <div>
+                <label for="inputTrueVal" class="field-label">实际值 (反查)</label>
+                <input id="inputTrueVal" type="number" step="any" min="0" class="field-input font-mono-num" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel B: OUTPUT Jack Calculator -->
+          <div id="panelOutputMode" class="card-pad hidden" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12px;color:#1e3a8a;line-height:1.55;">
+              <b>官方手册第 2/5/10 节：OUTPUT 端口换算</b><br />
+              满偏时输出 <b>1.000 V RMS</b>（负载 1MΩ / 12pF，精度 ±2% of Reading @60Hz），专用于<b>非正弦波</b>外接示波器直测峰值/有效值。
+            </div>
+
+            <div id="outputVoltsWarning" class="hidden" style="padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;color:#92400e;">
+              当前为 VOLTS 电压档，OUTPUT 换算仅适用于 SHOCK (MIU) 与 BURN (100mA) 电流档位，请先在上方切换电流档。
+            </div>
+
+            <div id="outputCalcForm" style="display:flex;flex-direction:column;gap:11px;">
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                <div>
+                  <label for="inputOutVolt" class="field-label">示波器 / 外部仪表测得电压</label>
+                  <input id="inputOutVolt" type="number" step="any" min="0" value="0.500" class="field-input font-mono-num" />
+                </div>
+                <div>
+                  <label for="selectOutUnit" class="field-label">单位</label>
+                  <select id="selectOutUnit" class="field-input font-mono-num">
+                    <option value="V">V</option>
+                    <option value="mV">mV</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12px;">
+                <span style="color:var(--ink-muted);font-weight:600;">测量类型：</span>
+                <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="radio" name="outMeasureType" value="PEAK" checked />
+                  <span>峰值 (Vpk → PEAK)</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="radio" name="outMeasureType" value="RMS" />
+                  <span>有效值 (Vrms → RMS)</span>
+                </label>
+              </div>
+
+              <div class="output-result-box">
+                <div>
+                  <div id="outResultLabel" style="font-size:11px;color:#94a3b8;">换算结果（当前档位 1V = 0.3 MIU）</div>
+                  <div style="display:flex;align-items:baseline;gap:7px;margin-top:3px;">
+                    <span id="outResultVal" class="font-mono-num" style="font-size:24px;font-weight:700;color:#fbbf24;">0.1500</span>
+                    <span id="outResultUnit" style="font-size:12px;font-weight:600;color:#cbd5e1;">MIU PEAK</span>
+                  </div>
+                </div>
+                <button id="btnCopyOutResult" type="button" class="btn-copy-dark">复制结果</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel C: Anti-Overload Dual-Range Cross-Check (Manual Section 10) -->
+          <div id="panelOverloadMode" class="card-pad hidden" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12px;color:#14532d;line-height:1.55;">
+              <b>防放大器过载核验助手（手册第 10 节）</b><br />
+              测试高频尖峰或非正弦波时，若仅看低档位可能因内部运放削顶而读偏。先锁定当前读数，再切高一档复测比对：两档换算一致方为有效。
+            </div>
+
+            <div class="overload-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span style="color:var(--ink-muted);">第 1 步 · 初测基准：</span>
+                  <strong id="ovBaseText" class="font-mono-num">尚未锁定基准</strong>
+                </div>
+                <button id="btnLockOverloadBase" type="button" class="btn-ghost btn-ghost-blue">锁定当前读数为基准</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span style="color:var(--ink-muted);">第 2 步 · 现档对比：</span>
+                  <strong id="ovCompareText" class="font-mono-num">等待切至高一档复测</strong>
+                </div>
+                <button id="btnJumpHigherRange" type="button" class="btn-ghost">切至高一档</button>
+              </div>
+              <div id="ovVerdictBanner" style="padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid var(--border-light);font-weight:600;color:var(--ink-secondary);">
+                请先点击「锁定当前读数为基准」，随后切高一档并读取复测值。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Quick Record Bar -->
+        <section class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="section-title-xs">③ 记录到测试台账</span>
+            <span id="logCountBadge" class="font-mono-num" style="font-size:12px;color:var(--ink-muted);">已记录 0 条</span>
+          </div>
+
+          <div>
+            <label for="inputDutName" class="field-label">被测设备型号 / 编号 (DUT，打印报告自动带出)</label>
+            <input id="inputDutName" type="text" placeholder="例：医用监护仪 SN-20261124 / 电源适配器" class="field-input" />
+          </div>
+
+          <div class="tag-row">
+            <button type="button" data-preset="正常条件 (NC)" class="preset-tag">正常条件 (NC)</button>
+            <button type="button" data-preset="单一故障 (SFC)" class="preset-tag">单一故障 (SFC)</button>
+            <button type="button" data-preset="极性正 (N)" class="preset-tag">极性正</button>
+            <button type="button" data-preset="极性反 (R)" class="preset-tag">极性反</button>
+            <button type="button" data-preset="断开地线" class="preset-tag">断开地线</button>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <input id="inputNote" type="text" placeholder="测点备注（如：外壳对地 / NC / 极性反）" class="field-input" style="flex:1;min-width:0;" />
+            <button id="btnAddLog" type="button" class="btn-primary">记录读数</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Bottom Section: Recorded Measurement Log -->
+    <section class="card" style="overflow:hidden;">
+      <!-- Print-Only Header -->
+      <div class="print-only-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <h2 style="margin:0;font-size:18px;">Simpson Model 228 漏电流测试记录报告</h2>
+            <div style="font-size:12px;color:#475569;margin-top:4px;">
+              被测设备 (DUT)：<span id="printDutLabel">—</span> ｜ 判定标准：<span id="printLimitLabel">—</span>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#475569;text-align:right;">
+            打印时间：<span id="printTimeLabel">—</span><br />
+            依据标准：Simpson 228 Manual (06-115537 Ed.8)
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head no-print">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13.5px;">本次测试读数台账</strong>
+          <span style="font-size:12px;color:var(--ink-muted);">自动保存本机 · 支持回填、Excel 粘贴、CSV 与 PDF 打印报告</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+          <button id="btnCopyTable" type="button" class="btn-ghost">复制表格 (Excel)</button>
+          <button id="btnExportCsv" type="button" class="btn-ghost">导出 CSV</button>
+          <button id="btnPrintReport" type="button" class="btn-ghost btn-ghost-blue">🖨️ 打印 / PDF 报告</button>
+          <button id="btnClearLogs" type="button" class="btn-danger-outline">清空</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:48px;">#</th>
+              <th>时间</th>
+              <th>档位 / 网络</th>
+              <th>格数 / 来源</th>
+              <th>实际读数 (RMS)</th>
+              <th>峰值 (PEAK)</th>
+              <th>判定</th>
+              <th>备注</th>
+              <th class="print-hide-col" style="text-align:right;width:104px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. Official Simpson 228 Configuration (Manual Part 06-115537 Ed.8)
+      // =========================================================================
+      const RANGES = {
+        volts_300: {
+          id: 'volts_300',
+          label: 'VOLTS (300V)',
+          shortLabel: 'VOLTS 300V',
+          unit: 'V RMS',
+          shortUnit: 'V',
+          isMiu: false,
+          hasOutput: false,
+          dialMax: 300,
+          multiplier: 1,
+          fullScale: 300,
+          totalDivs: 60,
+          majorStep: 50,
+          divsPerMajor: 10,
+          decimals: 1,
+          rawDecimals: 1,
+          accuracyReactPct: 3,
+          accuracyLetGoPct: 3,
+          impedanceReact: '电压输入档 (0–300V, DC–1kHz)',
+          impedanceLetGo: '电压输入档 (0–300V, DC–1kHz)',
+          scaleKey: 'volts300',
+          peakScaleKey: null,
+          scaleName: '内弧下排 0–300',
+          majors: [0, 50, 100, 150, 200, 250, 300],
+          lowerRange: null,
+          higherRange: null
+        },
+        burn_100: {
+          id: 'burn_100',
+          label: 'BURN HAZARD (100 mA)',
+          shortLabel: 'BURN 100mA',
+          unit: 'mA RMS',
+          shortUnit: 'mA',
+          isMiu: false,
+          hasOutput: true,
+          dialMax: 100,
+          multiplier: 1,
+          fullScale: 100,
+          totalDivs: 50,
+          majorStep: 20,
+          divsPerMajor: 10,
+          decimals: 1,
+          rawDecimals: 1,
+          accuracyReactPct: 2,
+          accuracyLetGoPct: 2,
+          impedanceReact: 'BURN 网络 (1MΩ // 1pF)',
+          impedanceLetGo: 'BURN 网络 (1MΩ // 1pF)',
+          scaleKey: 'burn100',
+          peakScaleKey: null,
+          scaleName: '外弧上排 0–100',
+          majors: [0, 20, 40, 60, 80, 100],
+          lowerRange: null,
+          higherRange: null
+        },
+        miu_10: {
+          id: 'miu_10',
+          label: 'SHOCK 10 MIU',
+          shortLabel: '10 MIU',
+          unit: 'MIU RMS',
+          shortUnit: 'MIU',
+          isMiu: true,
+          hasOutput: true,
+          dialMax: 1.0,
+          multiplier: 10,
+          fullScale: 10.0,
+          totalDivs: 50,
+          majorStep: 0.2,
+          divsPerMajor: 10,
+          decimals: 2,
+          rawDecimals: 2,
+          accuracyReactPct: 2,
+          accuracyLetGoPct: 2.5,
+          impedanceReact: 'REACT. (1MΩ // 10pF)',
+          impedanceLetGo: 'LET GO (1MΩ // 62pF)',
+          scaleKey: 'miu1',
+          peakScaleKey: 'peak14',
+          scaleName: '中弧上排 0–1.0',
+          majors: [0, 0.2, 0.4, 0.6, 0.8, 1.0],
+          lowerRange: 'miu_3',
+          higherRange: null
+        },
+        miu_3: {
+          id: 'miu_3',
+          label: 'SHOCK 3 MIU',
+          shortLabel: '3 MIU',
+          unit: 'MIU RMS',
+          shortUnit: 'MIU',
+          isMiu: true,
+          hasOutput: true,
+          dialMax: 3.0,
+          multiplier: 1,
+          fullScale: 3.0,
+          totalDivs: 60,
+          majorStep: 0.5,
+          divsPerMajor: 10,
+          decimals: 3,
+          rawDecimals: 2,
+          accuracyReactPct: 2,
+          accuracyLetGoPct: 2.5,
+          impedanceReact: 'REACT. (1MΩ // 10pF)',
+          impedanceLetGo: 'LET GO (1MΩ // 62pF)',
+          scaleKey: 'miu3',
+          peakScaleKey: 'peak42',
+          scaleName: '外弧下排 0–3.0',
+          majors: [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+          lowerRange: 'miu_1',
+          higherRange: 'miu_10'
+        },
+        miu_1: {
+          id: 'miu_1',
+          label: 'SHOCK 1 MIU',
+          shortLabel: '1 MIU',
+          unit: 'MIU RMS',
+          shortUnit: 'MIU',
+          isMiu: true,
+          hasOutput: true,
+          dialMax: 1.0,
+          multiplier: 1,
+          fullScale: 1.0,
+          totalDivs: 50,
+          majorStep: 0.2,
+          divsPerMajor: 10,
+          decimals: 3,
+          rawDecimals: 2,
+          accuracyReactPct: 2,
+          accuracyLetGoPct: 2.5,
+          impedanceReact: 'REACT. (1MΩ // 10pF)',
+          impedanceLetGo: 'LET GO (1MΩ // 62pF)',
+          scaleKey: 'miu1',
+          peakScaleKey: 'peak14',
+          scaleName: '中弧上排 0–1.0',
+          majors: [0, 0.2, 0.4, 0.6, 0.8, 1.0],
+          lowerRange: 'miu_03',
+          higherRange: 'miu_3'
+        },
+        miu_03: {
+          id: 'miu_03',
+          label: 'SHOCK .3 MIU',
+          shortLabel: '.3 MIU',
+          unit: 'MIU RMS',
+          shortUnit: 'MIU',
+          isMiu: true,
+          hasOutput: true,
+          dialMax: 3.0,
+          multiplier: 0.1,
+          fullScale: 0.3,
+          totalDivs: 60,
+          majorStep: 0.5,
+          divsPerMajor: 10,
+          decimals: 4,
+          rawDecimals: 2,
+          accuracyReactPct: 2,
+          accuracyLetGoPct: 2.5,
+          impedanceReact: 'REACT. (1MΩ // 10pF)',
+          impedanceLetGo: 'LET GO (1MΩ // 62pF)',
+          scaleKey: 'miu3',
+          peakScaleKey: 'peak42',
+          scaleName: '外弧下排 0–3.0',
+          majors: [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+          lowerRange: null,
+          higherRange: 'miu_1'
+        }
+      };
+
+      const LIMIT_PRESETS = {
+        ansi_05: { label: 'ANSI C101.1 (≤0.50 MIU)', limit: 0.5, unit: 'MIU' },
+        ul_075:  { label: 'UL 便携设备 (≤0.75 MIU)', limit: 0.75, unit: 'MIU' },
+        iec_35:  { label: 'IEC I类设备 (≤3.50 MIU)', limit: 3.5, unit: 'MIU' },
+        burn_70: { label: 'BURN 灼伤限值 (≤70.0 mA)', limit: 70.0, unit: 'mA' }
+      };
+
+      // =========================================================================
+      // 2. Application State & Persistence
+      // =========================================================================
+      const STORAGE_KEY = 'simpson228_reader_logs_v2';
+      const PREF_KEY = 'simpson228_reader_prefs_v2';
+
+      const state = {
+        rangeId: 'miu_03',
+        response: 'REACT.',
+        deflection: 0.5,
+        snapHalf: false,
+        peakMode: 'dial0707',
+        leftMode: 'photo',
+        activeTab: 'dial',
+        outVolt: 0.5,
+        outUnit: 'V',
+        outType: 'PEAK',
+        limitPreset: 'ansi_05',
+        customLimit: 0.5,
+        dutName: '',
+        overloadBase: null, // { rangeId, shortLabel, val, unit }
+        clearConfirmPending: false,
+        smoothNeedle: false,
+        logs: []
+      };
+
+      const photoState = {
+        hasImage: false,
+        imgElement: null,
+        offscreen: document.createElement('canvas'),
+        grayData: null,
+        enhancedGrayData: null,
+        rgbaData: null,
+        width: 0,
+        height: 0,
+        rotation: 0,
+        zeroPt: { x: 0, y: 0 },
+        midPt: { x: 0, y: 0 },
+        fullPt: { x: 0, y: 0 },
+        pivot: { x: 0, y: 0 },
+        r0: 100,
+        rMid: 100,
+        r1: 100,
+        radius: 100,
+        manualPivot: true,
+        useMidCalib: false,
+        enhanceContrast: false,
+        confidence: 0,
+        dragTarget: null,
+        autoTrackOnCalib: true,
+        demoTruth: null, // { ticks, rangeId } when synthetic test photo is active
+        demoIndex: 0
+      };
+
+      function loadPersistentData() {
+        try {
+          const rawLogs = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('simpson228_reader_logs_v1');
+          if (rawLogs) {
+            const parsed = JSON.parse(rawLogs);
+            if (Array.isArray(parsed)) state.logs = parsed;
+          }
+          const rawPrefs = localStorage.getItem(PREF_KEY);
+          if (rawPrefs) {
+            const p = JSON.parse(rawPrefs);
+            if (p.dutName) state.dutName = p.dutName;
+            if (p.limitPreset) state.limitPreset = p.limitPreset;
+            if (typeof p.customLimit === 'number' && Number.isFinite(p.customLimit)) state.customLimit = p.customLimit;
+          }
+        } catch (e) {}
+      }
+
+      function saveLogs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.logs));
+        } catch (e) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREF_KEY, JSON.stringify({
+            dutName: state.dutName,
+            limitPreset: state.limitPreset,
+            customLimit: state.customLimit
+          }));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 3. Perspective-Compensated Arc Geometry (Endpoint Radius Interpolation)
+      // =========================================================================
+      function computeCircumcenter(p1, p2, p3) {
+        const ax = p1.x, ay = p1.y;
+        const bx = p2.x, by = p2.y;
+        const cx = p3.x, cy = p3.y;
+        const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+        if (Math.abs(d) < 1e-4) return null;
+        const a2 = ax * ax + ay * ay;
+        const b2 = bx * bx + by * by;
+        const c2 = cx * cx + cy * cy;
+        const ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d;
+        const uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+        const r = Math.hypot(ax - ux, ay - uy);
+        if (!Number.isFinite(ux) || !Number.isFinite(uy) || r < 20 || r > 8000) return null;
+        return { x: ux, y: uy, r };
+      }
+
+      function syncPivotGeometry() {
+        if (!photoState.manualPivot) {
+          const cc = computeCircumcenter(photoState.zeroPt, photoState.midPt, photoState.fullPt);
+          if (cc) {
+            photoState.pivot = { x: cc.x, y: cc.y };
+          }
+        }
+        photoState.r0 = Math.max(20, Math.hypot(photoState.zeroPt.x - photoState.pivot.x, photoState.zeroPt.y - photoState.pivot.y));
+        photoState.rMid = Math.max(20, Math.hypot(photoState.midPt.x - photoState.pivot.x, photoState.midPt.y - photoState.pivot.y));
+        photoState.r1 = Math.max(20, Math.hypot(photoState.fullPt.x - photoState.pivot.x, photoState.fullPt.y - photoState.pivot.y));
+        photoState.radius = (photoState.r0 + photoState.r1) * 0.5;
+      }
+
+      function getCalibratedArcGeometry() {
+        syncPivotGeometry();
+        const px = photoState.pivot.x;
+        const py = photoState.pivot.y;
+        const a0 = Math.atan2(photoState.zeroPt.y - py, photoState.zeroPt.x - px);
+
+        const useThreeAngles = !photoState.manualPivot || photoState.useMidCalib;
+        if (useThreeAngles) {
+          let am = Math.atan2(photoState.midPt.y - py, photoState.midPt.x - px);
+          let a1 = Math.atan2(photoState.fullPt.y - py, photoState.fullPt.x - px);
+          while (am <= a0) am += Math.PI * 2;
+          if (am - a0 > Math.PI * 1.2) am -= Math.PI * 2;
+          while (a1 <= am) a1 += Math.PI * 2;
+          if (a1 - am > Math.PI * 1.2) a1 -= Math.PI * 2;
+
+          return {
+            px, py, a0, am, a1,
+            r0: photoState.r0,
+            rMid: photoState.rMid,
+            r1: photoState.r1,
+            spanL: am - a0,
+            spanR: a1 - am,
+            span: a1 - a0,
+            radius: photoState.radius,
+            hasMid: true
+          };
+        }
+
+        let aEnd = Math.atan2(photoState.fullPt.y - py, photoState.fullPt.x - px);
+        while (aEnd <= a0) aEnd += Math.PI * 2;
+        if (aEnd - a0 > Math.PI * 1.35) aEnd -= Math.PI * 2;
+        const spanDirect = aEnd - a0;
+        const aMidDirect = a0 + spanDirect * 0.5;
+        return {
+          px, py, a0, am: aMidDirect, a1: aEnd,
+          r0: photoState.r0,
+          rMid: (photoState.r0 + photoState.r1) * 0.5,
+          r1: photoState.r1,
+          spanL: spanDirect * 0.5,
+          spanR: spanDirect * 0.5,
+          span: spanDirect,
+          radius: photoState.radius,
+          hasMid: false
+        };
+      }
+
+      function angleToDeflection(ang, geom) {
+        let a = ang;
+        while (a < geom.a0 - Math.PI) a += Math.PI * 2;
+        while (a > geom.a0 + Math.PI) a -= Math.PI * 2;
+        if (Math.abs(geom.spanL) < 1e-4 || Math.abs(geom.spanR) < 1e-4) return 0;
+        if (a <= geom.am) return 0.5 * ((a - geom.a0) / geom.spanL);
+        return 0.5 + 0.5 * ((a - geom.am) / geom.spanR);
+      }
+
+      function deflectionToAngle(defl, geom) {
+        if (defl <= 0.5) return geom.a0 + (defl / 0.5) * geom.spanL;
+        return geom.am + ((defl - 0.5) / 0.5) * geom.spanR;
+      }
+
+      function radiusAtDeflection(defl, geom) {
+        const t = Math.max(0, Math.min(1, defl));
+        if (geom.hasMid) {
+          if (t <= 0.5) return geom.r0 + (geom.rMid - geom.r0) * (t * 2);
+          return geom.rMid + (geom.r1 - geom.rMid) * ((t - 0.5) * 2);
+        }
+        return geom.r0 + (geom.r1 - geom.r0) * t;
+      }
+
+      // =========================================================================
+      // 4. HD Photo Processing & Bilateral Dark-Ridge Needle Detector
+      // =========================================================================
+      function loadPhotoFromFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('请选择有效的图片文件', 'warn');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            photoState.imgElement = img;
+            photoState.rotation = 0;
+            photoState.demoTruth = null;
+            photoState.manualPivot = true;
+            document.getElementById('chkManualPivot').checked = true;
+            photoState.hasImage = true;
+            state.snapHalf = false;
+            document.getElementById('chkSnapHalf').checked = false;
+            preparePhotoBuffer(true);
+            state.leftMode = 'photo';
+            renderAll();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Built-in Synthetic Meter Photo Generator for Instant Testing & Precision QA
+      function loadSyntheticDemoPhoto() {
+        const scenarios = [
+          { rangeId: 'miu_03', ticks: 24.5, tiltDeg: -2.2, perspSkew: 0.032, desc: '.3 MIU 档 · 24.5格 (含 2.2° 倾斜透视)' },
+          { rangeId: 'miu_03', ticks: 42.3, tiltDeg: 1.8,  perspSkew: -0.025, desc: '.3 MIU 档 · 42.3格 (含斜拍透视)' },
+          { rangeId: 'miu_1',  ticks: 3.4,  tiltDeg: -1.5, perspSkew: 0.02, desc: '1 MIU 档 · 3.4格 (接近零点微偏检验)' },
+          { rangeId: 'burn_100', ticks: 36.8, tiltDeg: 2.0, perspSkew: -0.028, desc: 'BURN 100mA 档 · 36.8格' }
+        ];
+        const sc = scenarios[photoState.demoIndex % scenarios.length];
+        photoState.demoIndex++;
+
+        const W = 1000, H = 720;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Ambient table background + dark phenolic instrument casing
+        ctx.fillStyle = '#3b4252';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#14171d';
+        ctx.beginPath();
+        ctx.roundRect(78, 52, 844, 616, 26);
+        ctx.fill();
+
+        // Subtle camera rotation & perspective skew
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate((sc.tiltDeg * Math.PI) / 180);
+        ctx.transform(1, sc.perspSkew * 0.4, sc.perspSkew, 1, 0, 0);
+        ctx.translate(-W / 2, -H / 2);
+
+        // White meter face inside dark bezel
+        ctx.fillStyle = '#f7f5ed';
+        ctx.beginPath();
+        ctx.roundRect(128, 92, 744, 422, 14);
+        ctx.fill();
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Lower black screw bezel plate
+        ctx.fillStyle = '#161920';
+        ctx.fillRect(128, 438, 744, 86);
+
+        const px = 500, py = 500;
+        const R = 325;
+        const a0 = (-136 * Math.PI) / 180;
+        const a1 = (-44 * Math.PI) / 180;
+
+        // Draw outer arc ticks (0–3.0, 60 ticks)
+        ctx.strokeStyle = '#111827';
+        for (let i = 0; i <= 60; i++) {
+          const ang = a0 + (i / 60) * (a1 - a0);
+          const isMaj = i % 10 === 0;
+          const isMed = i % 5 === 0;
+          const len = isMaj ? 17 : (isMed ? 12 : 7);
+          ctx.lineWidth = isMaj ? 2.6 : (isMed ? 1.8 : 1.2);
+          ctx.beginPath();
+          ctx.moveTo(px + (R - len) * Math.cos(ang), py + (R - len) * Math.sin(ang));
+          ctx.lineTo(px + R * Math.cos(ang), py + R * Math.sin(ang));
+          ctx.stroke();
+        }
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(px, py, R, a0, a1);
+        ctx.stroke();
+
+        // Draw middle arc ticks (0–1.0, 50 ticks)
+        const R2 = 240;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(px, py, R2, a0, a1);
+        ctx.stroke();
+        for (let i = 0; i <= 50; i += 5) {
+          const ang = a0 + (i / 50) * (a1 - a0);
+          ctx.beginPath();
+          ctx.moveTo(px + R2 * Math.cos(ang), py + R2 * Math.sin(ang));
+          ctx.lineTo(px + (R2 + 12) * Math.cos(ang), py + (R2 + 12) * Math.sin(ang));
+          ctx.stroke();
+        }
+
+        // Simpson brand & BATT OK mark
+        ctx.fillStyle = '#15803d';
+        ctx.font = '700 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BATT. OK', 500, 382);
+        ctx.fillStyle = '#1f2937';
+        ctx.font = 'italic 700 28px Georgia, serif';
+        ctx.fillText('Simpson', 500, 424);
+
+        // Realistic black zero-adjust screw at exact pivot (500, 500)
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.arc(px, py, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#52525b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(px - 12, py - 5);
+        ctx.lineTo(px + 12, py + 5);
+        ctx.stroke();
+
+        // True Black Tapered Needle at exact sc.ticks
+        const cfg = RANGES[sc.rangeId];
+        const defl = sc.ticks / cfg.totalDivs;
+        const needleAng = a0 + defl * (a1 - a0);
+        const nx = -Math.sin(needleAng);
+        const ny = Math.cos(needleAng);
+
+        // Soft needle shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(px + nx * 2.5 + 4, py + ny * 2.5 + 4);
+        ctx.lineTo(px - nx * 2.5 + 4, py - ny * 2.5 + 4);
+        ctx.lineTo(px + (R + 4) * Math.cos(needleAng) + 4, py + (R + 4) * Math.sin(needleAng) + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Real black needle blade
+        ctx.fillStyle = '#090d14';
+        ctx.beginPath();
+        ctx.moveTo(px + nx * 3.0, py + ny * 3.0);
+        ctx.lineTo(px - nx * 3.0, py - ny * 3.0);
+        ctx.lineTo(px + (R + 5) * Math.cos(needleAng) - nx * 0.8, py + (R + 5) * Math.sin(needleAng) - ny * 0.8);
+        ctx.lineTo(px + (R + 5) * Math.cos(needleAng) + nx * 0.8, py + (R + 5) * Math.sin(needleAng) + ny * 0.8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        const img = new Image();
+        img.onload = () => {
+          state.rangeId = sc.rangeId;
+          state.snapHalf = false;
+          document.getElementById('chkSnapHalf').checked = false;
+          photoState.imgElement = img;
+          photoState.rotation = 0;
+          photoState.manualPivot = true;
+          document.getElementById('chkManualPivot').checked = true;
+          photoState.hasImage = true;
+          photoState.demoTruth = sc;
+          preparePhotoBuffer(true);
+          state.leftMode = 'photo';
+          renderAll();
+          showToast(`已载入仿真测试图：${sc.desc}`);
+        };
+        img.src = c.toDataURL('image/png');
+      }
+
+      function preparePhotoBuffer(autoLocateFace) {
+        const img = photoState.imgElement;
+        if (!img) return;
+
+        const maxSide = 1400;
+        const rot = photoState.rotation % 360;
+        const swap = (rot === 90 || rot === 270);
+        const srcW = swap ? img.naturalHeight : img.naturalWidth;
+        const srcH = swap ? img.naturalWidth : img.naturalHeight;
+        const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+        const w = Math.max(200, Math.round(srcW * scale));
+        const h = Math.max(200, Math.round(srcH * scale));
+
+        photoState.width = w;
+        photoState.height = h;
+        photoState.offscreen.width = w;
+        photoState.offscreen.height = h;
+
+        const ctx = photoState.offscreen.getContext('2d', { willReadFrequently: true });
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        const drawW = swap ? h : w;
+        const drawH = swap ? w : h;
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const gray = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < imgData.length; i += 4, p++) {
+          gray[p] = (imgData[i] * 77 + imgData[i + 1] * 150 + imgData[i + 2] * 29) >> 8;
+        }
+        photoState.grayData = gray;
+        photoState.enhancedGrayData = null;
+        photoState.rgbaData = imgData;
+
+        const canvas = document.getElementById('photoCanvas');
+        canvas.width = w;
+        canvas.height = h;
+
+        if (autoLocateFace) {
+          estimateMeterFaceAnchors();
+        }
+        runNeedleAutoDetection();
+        drawPhotoOverlay();
+      }
+
+      function buildEnhancedGray() {
+        const gray = photoState.grayData;
+        if (!gray) return null;
+        const hist = new Uint32Array(256);
+        for (let i = 0; i < gray.length; i += 4) hist[gray[i]]++;
+        const total = Math.ceil(gray.length / 4);
+        let pLo = 0, pHi = 255, acc = 0;
+        for (let v = 0; v < 256; v++) {
+          acc += hist[v];
+          if (acc >= total * 0.04) { pLo = v; break; }
+        }
+        acc = 0;
+        for (let v = 255; v >= 0; v--) {
+          acc += hist[v];
+          if (acc >= total * 0.04) { pHi = v; break; }
+        }
+        const span = Math.max(30, pHi - pLo);
+        const out = new Uint8Array(gray.length);
+        for (let i = 0; i < gray.length; i++) {
+          const val = ((gray[i] - pLo) * 255) / span;
+          out[i] = val < 0 ? 0 : (val > 255 ? 255 : val);
+        }
+        photoState.enhancedGrayData = out;
+        return out;
+      }
+
+      // Stage 1: Locate white achromatic meter face & refine black screw pivot center
+      function estimateMeterFaceAnchors() {
+        const w = photoState.width;
+        const h = photoState.height;
+        const rgba = photoState.rgbaData;
+        const gray = photoState.grayData;
+
+        const gx = 64, gy = 64;
+        const cellW = w / gx, cellH = h / gy;
+        const isWhite = new Uint8Array(gx * gy);
+        const lumGrid = new Uint8Array(gx * gy);
+
+        for (let y = 0; y < gy; y++) {
+          for (let x = 0; x < gx; x++) {
+            const px = Math.min(w - 1, Math.floor((x + 0.5) * cellW));
+            const py = Math.min(h - 1, Math.floor((y + 0.5) * cellH));
+            const off = (py * w + px) * 4;
+            const r = rgba[off], g = rgba[off + 1], b = rgba[off + 2];
+            const lum = gray[py * w + px];
+            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+            const idx = y * gx + x;
+            lumGrid[idx] = lum;
+            if (lum >= 105 && sat < 50) isWhite[idx] = 1;
+          }
+        }
+
+        const visited = new Uint8Array(gx * gy);
+        let bestComp = null;
+
+        for (let y = 2; y < gy - 2; y++) {
+          for (let x = 2; x < gx - 2; x++) {
+            const idx = y * gx + x;
+            if (visited[idx] || !isWhite[idx]) continue;
+            const queue = [[x, y]];
+            visited[idx] = 1;
+            let minX = x, maxX = x, minY = y, maxY = y, count = 0;
+            while (queue.length) {
+              const [cx, cy] = queue.pop();
+              count++;
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+              const nbrs = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
+              for (const [nx, ny] of nbrs) {
+                if (nx >= 0 && nx < gx && ny >= 0 && ny < gy) {
+                  const nIdx = ny * gx + nx;
+                  if (!visited[nIdx] && isWhite[nIdx]) {
+                    visited[nIdx] = 1;
+                    queue.push([nx, ny]);
+                  }
+                }
+              }
+            }
+            if (count < 35) continue;
+
+            let darkBorder = 0;
+            for (let bx = minX; bx <= maxX; bx++) {
+              if (minY - 2 >= 0 && lumGrid[(minY - 2) * gx + bx] < 92) darkBorder++;
+              if (maxY + 2 < gy && lumGrid[(maxY + 2) * gx + bx] < 92) darkBorder++;
+            }
+            for (let by = minY; by <= maxY; by++) {
+              if (minX - 2 >= 0 && lumGrid[by * gx + (minX - 2)] < 92) darkBorder++;
+              if (maxX + 2 < gx && lumGrid[by * gx + (maxX + 2)] < 92) darkBorder++;
+            }
+            const perim = 2 * ((maxX - minX + 1) + (maxY - minY + 1));
+            const bezelRatio = darkBorder / Math.max(1, perim);
+            const aspect = ((maxX - minX + 1) * cellW) / Math.max(1, (maxY - minY + 1) * cellH);
+
+            if (aspect >= 1.05 && aspect <= 2.6 && bezelRatio >= 0.30) {
+              const score = count * (1 + bezelRatio * 3.5);
+              if (!bestComp || score > bestComp.score) {
+                bestComp = { minX, maxX, minY, maxY, count, score };
+              }
+            }
+          }
+        }
+
+        let fx0, fy0, fw, fh;
+        if (bestComp) {
+          fx0 = bestComp.minX * cellW;
+          fy0 = bestComp.minY * cellH;
+          fw = Math.max(w * 0.25, (bestComp.maxX - bestComp.minX + 1) * cellW);
+          fh = Math.max(h * 0.15, (bestComp.maxY - bestComp.minY + 1) * cellH);
+        } else {
+          fx0 = w * 0.15;
+          fy0 = h * 0.12;
+          fw = w * 0.70;
+          fh = h * 0.35;
+        }
+
+        // Subtle white dial tilt & outer-arc snap refinement
+        const baseX = fx0 + fw * 0.500;
+        const baseY = fy0 + fh * 0.500;
+
+        // Estimate tilt angle from top white edge across inner 60% width
+        let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0, edgeN = 0;
+        const xScanL = Math.round(fx0 + fw * 0.22);
+        const xScanR = Math.round(fx0 + fw * 0.78);
+        const yScanTop = Math.max(2, Math.round(fy0 - fh * 0.15));
+        const yScanBot = Math.min(h - 2, Math.round(fy0 + fh * 0.55));
+        for (let sx = xScanL; sx <= xScanR; sx += 4) {
+          for (let sy = yScanTop; sy < yScanBot; sy++) {
+            const off = (sy * w + sx) * 4;
+            const lum = gray[sy * w + sx];
+            const sat = Math.max(rgba[off], rgba[off + 1], rgba[off + 2]) - Math.min(rgba[off], rgba[off + 1], rgba[off + 2]);
+            if (lum >= 120 && sat < 50) {
+              sumX += sx;
+              sumY += sy;
+              sumXX += sx * sx;
+              sumXY += sx * sy;
+              edgeN++;
+              break;
+            }
+          }
+        }
+        let tiltRad = 0;
+        if (edgeN >= 12) {
+          const meanX = sumX / edgeN;
+          const meanY = sumY / edgeN;
+          const varX = sumXX / edgeN - meanX * meanX;
+          if (varX > 10) {
+            const slope = (sumXY / edgeN - meanX * meanY) / varX;
+            tiltRad = Math.max(-0.22, Math.min(0.22, Math.atan(slope)));
+          }
+        }
+
+        const cosT = Math.cos(tiltRad);
+        const sinT = Math.sin(tiltRad);
+        function rotPt(nx, ny) {
+          const dx = (nx - 0.5) * fw;
+          const dy = (ny - 0.5) * fh;
+          return {
+            x: baseX + dx * cosT - dy * sinT,
+            y: baseY + dx * sinT + dy * cosT
+          };
+        }
+
+        let zeroPt = rotPt(0.095, 0.515);
+        let midPt  = rotPt(0.500, 0.210);
+        let fullPt = rotPt(0.905, 0.515);
+        let pivot  = rotPt(0.500, 1.150);
+
+        // Snap pivot onto black zero-adjust screw if a bright/distinct bezel boundary exists,
+        // and snap outer-arc endpoints (0 & Full) directly onto the printed black outer scale arc.
+        const rGuess = Math.hypot(midPt.x - pivot.x, midPt.y - pivot.y);
+        const rSearchMin = Math.max(30, rGuess * 0.72);
+        const rSearchMax = rGuess * 1.24;
+        const upAng = -Math.PI * 0.5 + tiltRad;
+
+        // Collect outermost dark arc ridge candidates across central +/- 34 deg
+        const arcHits = [];
+        for (let deg = -34; deg <= 34; deg += 1) {
+          const a = upAng + (deg * Math.PI) / 180;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          // Scan from outer inward so we catch the outermost scale arc first
+          for (let r = rSearchMax; r >= rSearchMin; r -= 1.2) {
+            const x = Math.round(pivot.x + r * ca);
+            const y = Math.round(pivot.y + r * sa);
+            if (x < 8 || x >= w - 8 || y < 8 || y >= h - 8) continue;
+            const cLum = gray[y * w + x];
+            const outX = Math.round(pivot.x + (r + 5) * ca), outY = Math.round(pivot.y + (r + 5) * sa);
+            const inX  = Math.round(pivot.x + (r - 5) * ca), inY  = Math.round(pivot.y + (r - 5) * sa);
+            if (outX < 0 || outX >= w || outY < 0 || outY >= h || inX < 0 || inX >= w || inY < 0 || inY >= h) continue;
+            const bgOut = gray[outY * w + outX];
+            const bgIn  = gray[inY * w + inX];
+            // Must be a thin dark line sitting inside bright dial background
+            if (bgOut > 125 && bgIn > 125 && bgOut - cLum > 24 && bgIn - cLum > 24) {
+              // Refine local minimum within +/- 2px
+              let bestR = r, minL = cLum;
+              for (let dr = -2; dr <= 2; dr += 0.5) {
+                const rx = Math.round(pivot.x + (r + dr) * ca);
+                const ry = Math.round(pivot.y + (r + dr) * sa);
+                if (rx >= 0 && rx < w && ry >= 0 && ry < h && gray[ry * w + rx] < minL) {
+                  minL = gray[ry * w + rx];
+                  bestR = r + dr;
+                }
+              }
+              arcHits.push({ deg, a, r: bestR, x: pivot.x + bestR * ca, y: pivot.y + bestR * sa });
+              break;
+            }
+          }
+        }
+
+        if (arcHits.length >= 28) {
+          // Cluster by radius (keep largest-radius dominant arc cluster = outermost scale arc)
+          const sortedR = arcHits.map((p) => p.r).sort((a, b) => a - b);
+          const medR = sortedR[Math.floor(sortedR.length * 0.65)];
+          const inliers = arcHits.filter((p) => Math.abs(p.r - medR) <= 8);
+
+          if (inliers.length >= 22) {
+            // Refine circle (cx, cy, R) with gentle constraint near prior pivot
+            let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, srx = 0, sry = 0, sr = 0;
+            const n = inliers.length;
+            for (const p of inliers) {
+              sx += p.x; sy += p.y;
+            }
+            const mx = sx / n, my = sy / n;
+            for (const p of inliers) {
+              const dx = p.x - mx, dy = p.y - my;
+              const z = dx * dx + dy * dy;
+              sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+              srx += z * dx; sry += z * dy;
+            }
+            const det = 2 * (sxx * syy - sxy * sxy);
+            if (Math.abs(det) > 1e-3) {
+              const ux = (srx * syy - sry * sxy) / det + mx;
+              const uy = (sxx * sry - sxy * srx) / det + my;
+              const fitR = inliers.reduce((acc, p) => acc + Math.hypot(p.x - ux, p.y - uy), 0) / n;
+              if (Math.hypot(ux - pivot.x, uy - pivot.y) < fw * 0.14 && fitR > fw * 0.28 && fitR < fw * 0.62) {
+                pivot = { x: ux, y: uy };
+              }
+            }
+
+            // Recompute radius around refined pivot and trace the exact outer arc endpoints left & right
+            const rRefined = inliers.reduce((acc, p) => acc + Math.hypot(p.x - pivot.x, p.y - pivot.y), 0) / inliers.length;
+            const rBand = Math.max(3, rRefined * 0.015);
+            const hasArcAt = (angDeg) => {
+              const a = upAng + (angDeg * Math.PI) / 180;
+              const ca = Math.cos(a), sa = Math.sin(a);
+              let minLine = 255;
+              for (let dr = -rBand; dr <= rBand; dr += 0.8) {
+                const px = Math.round(pivot.x + (rRefined + dr) * ca);
+                const py = Math.round(pivot.y + (rRefined + dr) * sa);
+                if (px < 4 || px >= w - 4 || py < 4 || py >= h - 4) return false;
+                if (gray[py * w + px] < minLine) minLine = gray[py * w + px];
+              }
+              const bx1 = Math.round(pivot.x + (rRefined + 7) * ca), by1 = Math.round(pivot.y + (rRefined + 7) * sa);
+              const bx2 = Math.round(pivot.x + (rRefined - 7) * ca), by2 = Math.round(pivot.y + (rRefined - 7) * sa);
+              if (bx1 < 0 || bx1 >= w || by1 < 0 || by1 >= h || bx2 < 0 || bx2 >= w || by2 < 0 || by2 >= h) return false;
+              const bg = Math.max(gray[by1 * w + bx1], gray[by2 * w + bx2]);
+              return bg > 115 && (bg - minLine) > 22;
+            };
+
+            let leftDeg = 0;
+            let missCount = 0;
+            for (let d = -10; d >= -64; d -= 0.4) {
+              if (hasArcAt(d)) { leftDeg = d; missCount = 0; }
+              else { missCount++; if (missCount >= 6) break; }
+            }
+            let rightDeg = 0;
+            missCount = 0;
+            for (let d = 10; d <= 64; d += 0.4) {
+              if (hasArcAt(d)) { rightDeg = d; missCount = 0; }
+              else { missCount++; if (missCount >= 6) break; }
+            }
+
+            if (leftDeg <= -32 && rightDeg >= 32) {
+              const aL = upAng + (leftDeg * Math.PI) / 180;
+              const aR = upAng + (rightDeg * Math.PI) / 180;
+              const aM = (aL + aR) * 0.5;
+              zeroPt = { x: pivot.x + rRefined * Math.cos(aL), y: pivot.y + rRefined * Math.sin(aL) };
+              midPt  = { x: pivot.x + rRefined * Math.cos(aM), y: pivot.y + rRefined * Math.sin(aM) };
+              fullPt = { x: pivot.x + rRefined * Math.cos(aR), y: pivot.y + rRefined * Math.sin(aR) };
+            }
+          }
+        }
+
+        photoState.zeroPt = zeroPt;
+        photoState.midPt  = midPt;
+        photoState.fullPt = fullPt;
+        photoState.pivot  = pivot;
+        photoState.manualPivot = true;
+        document.getElementById('chkManualPivot').checked = true;
+        syncPivotGeometry();
+      }
+
+      // Stage 2: Bilateral Dark-Ridge Needle Detector (immune to single-side shadows)
+      function runNeedleAutoDetection() {
+        if (!photoState.hasImage || !photoState.grayData) return;
+        const w = photoState.width;
+        const h = photoState.height;
+        const gray = photoState.enhanceContrast
+          ? (photoState.enhancedGrayData || buildEnhancedGray())
+          : photoState.grayData;
+
+        const geom = getCalibratedArcGeometry();
+        if (Math.abs(geom.span) < 0.22 || geom.radius < 30) return;
+
+        const pad = 0.06 * Math.abs(geom.span);
+        const startA = geom.a0 - pad;
+        const endA = geom.a1 + pad;
+        const steps = 1000;
+        const scores = new Float32Array(steps + 1);
+        const continuities = new Float32Array(steps + 1);
+
+        const rSamples = 80;
+        const fMin = 0.40;
+        const fMax = 0.93;
+
+        for (let s = 0; s <= steps; s++) {
+          const ang = startA + (s / steps) * (endA - startA);
+          const cosA = Math.cos(ang);
+          const sinA = Math.sin(ang);
+          const nx = -sinA;
+          const ny = cosA;
+
+          const deflApprox = angleToDeflection(ang, geom);
+          const rLocal = radiusAtDeflection(deflApprox, geom);
+          const d1 = Math.max(2.5, Math.min(9, rLocal * 0.016));
+          const d2 = Math.max(5.0, Math.min(17, rLocal * 0.032));
+
+          let bilateralSum = 0;
+          let darkHits = 0;
+          let validSamples = 0;
+
+          for (let k = 0; k <= rSamples; k++) {
+            const r = rLocal * (fMin + (k / rSamples) * (fMax - fMin));
+            const x = Math.round(geom.px + r * cosA);
+            const y = Math.round(geom.py + r * sinA);
+            if (x < 18 || x >= w - 18 || y < 18 || y >= h - 18) continue;
+
+            // Sample center with slight sub-pixel protection
+            const c0 = gray[y * w + x];
+            const c1 = gray[y * w + (x + 1)];
+            const c2 = gray[y * w + (x - 1)];
+            const centerLum = Math.min(c0, (c0 + c1) * 0.5, (c0 + c2) * 0.5);
+
+            // Sample both sides at adaptive normal distances d1 and d2
+            const lx1 = Math.round(x + nx * d1), ly1 = Math.round(y + ny * d1);
+            const rx1 = Math.round(x - nx * d1), ry1 = Math.round(y - ny * d1);
+            const lx2 = Math.round(x + nx * d2), ly2 = Math.round(y + ny * d2);
+            const rx2 = Math.round(x - nx * d2), ry2 = Math.round(y - ny * d2);
+
+            const bgL = Math.max(gray[ly1 * w + lx1], gray[ly2 * w + lx2]);
+            const bgR = Math.max(gray[ry1 * w + rx1], gray[ry2 * w + rx2]);
+
+            // Both sides must sit on the bright dial background (excludes bezel border shadow)
+            if (bgL < 88 || bgR < 88) continue;
+            validSamples++;
+
+            const diffL = bgL - centerLum;
+            const diffR = bgR - centerLum;
+            const minSideDiff = Math.min(diffL, diffR);
+            const meanDiff = 0.5 * (diffL + diffR);
+
+            if (minSideDiff > 10 && meanDiff > 16) {
+              darkHits++;
+              bilateralSum += Math.min(115, minSideDiff * 0.65 + meanDiff * 0.35);
+            }
+          }
+
+          if (validSamples >= 16) {
+            const cont = darkHits / validSamples;
+            const avgContrast = bilateralSum / validSamples;
+            continuities[s] = cont;
+            scores[s] = avgContrast * (0.3 + cont * cont * 2.4);
+          }
+        }
+
+        let bestIdx = 0;
+        let bestScore = -1;
+        for (let s = 0; s <= steps; s++) {
+          if (scores[s] > bestScore) {
+            bestScore = scores[s];
+            bestIdx = s;
+          }
+        }
+
+        // Parabolic sub-step refinement
+        let refinedIdx = bestIdx;
+        if (bestIdx > 0 && bestIdx < steps) {
+          const yL = scores[bestIdx - 1];
+          const yC = scores[bestIdx];
+          const yR = scores[bestIdx + 1];
+          const denom = yL - 2 * yC + yR;
+          if (Math.abs(denom) > 1e-6) {
+            const delta = (0.5 * (yL - yR)) / denom;
+            if (Math.abs(delta) < 1) refinedIdx = bestIdx + delta;
+          }
+        }
+
+        const bestAng = startA + (refinedIdx / steps) * (endA - startA);
+        photoState.confidence = Math.round(Math.min(100, continuities[bestIdx] * 115));
+
+        const rawDefl = angleToDeflection(bestAng, geom);
+        state.deflection = clampDeflection(rawDefl, true);
+      }
+
+      // Draw photo + endpoint-interpolated calibration arc + reticles + 3.5x Loupe
+      function drawPhotoOverlay() {
+        if (!photoState.hasImage) return;
+        const canvas = document.getElementById('photoCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = photoState.width;
+        const h = photoState.height;
+
+        ctx.clearRect(0, 0, w, h);
+        if (photoState.enhanceContrast) {
+          ctx.save();
+          ctx.filter = 'contrast(1.22) brightness(1.04)';
+          ctx.drawImage(photoState.offscreen, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.drawImage(photoState.offscreen, 0, 0);
+        }
+
+        const geom = getCalibratedArcGeometry();
+        const cfg = RANGES[state.rangeId];
+        const k = Math.max(1, w / 650);
+
+        ctx.save();
+
+        // 1. Fitted Perspective-Interpolated Calibration Arc (exact pass through 0 & Full)
+        const arcSegs = 72;
+        ctx.beginPath();
+        for (let i = 0; i <= arcSegs; i++) {
+          const t = i / arcSegs;
+          const ang = deflectionToAngle(t, geom);
+          const rad = radiusAtDeflection(t, geom);
+          const ax = geom.px + rad * Math.cos(ang);
+          const ay = geom.py + rad * Math.sin(ang);
+          if (i === 0) ctx.moveTo(ax, ay);
+          else ctx.lineTo(ax, ay);
+        }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 2.1 * k;
+        ctx.setLineDash([6 * k, 4 * k]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Major & half-major verification tick marks along fitted arc
+        const majorCount = cfg.majors.length - 1;
+        for (let i = 0; i <= majorCount; i++) {
+          const t = i / majorCount;
+          const ang = deflectionToAngle(t, geom);
+          const rad = radiusAtDeflection(t, geom);
+          const x1 = geom.px + (rad - 9 * k) * Math.cos(ang);
+          const y1 = geom.py + (rad - 9 * k) * Math.sin(ang);
+          const x2 = geom.px + (rad + 9 * k) * Math.cos(ang);
+          const y2 = geom.py + (rad + 9 * k) * Math.sin(ang);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.92)';
+          ctx.lineWidth = 1.8 * k;
+          ctx.stroke();
+        }
+
+        // 2. Guide rays from pivot to 0 / (mid) / full
+        function drawGuideRay(pt, color) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2 * k;
+          ctx.beginPath();
+          ctx.moveTo(geom.px, geom.py);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+        drawGuideRay(photoState.zeroPt, 'rgba(52, 211, 153, 0.55)');
+        if (geom.hasMid) drawGuideRay(photoState.midPt, 'rgba(167, 139, 250, 0.50)');
+        drawGuideRay(photoState.fullPt, 'rgba(251, 113, 133, 0.55)');
+
+        // 3. Active Needle Laser Ray
+        const activeAng = deflectionToAngle(state.deflection, geom);
+        const activeRad = radiusAtDeflection(state.deflection, geom);
+        const tipX = geom.px + activeRad * Math.cos(activeAng);
+        const tipY = geom.py + activeRad * Math.sin(activeAng);
+        const extX = geom.px + activeRad * 1.06 * Math.cos(activeAng);
+        const extY = geom.py + activeRad * 1.06 * Math.sin(activeAng);
+
+        ctx.beginPath();
+        ctx.moveTo(geom.px, geom.py);
+        ctx.lineTo(extX, extY);
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2.8 * k;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(geom.px, geom.py);
+        ctx.lineTo(extX, extY);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 0.95 * k;
+        ctx.stroke();
+
+        // 4. Translucent Precision Crosshair Reticles
+        function drawReticle(x, y, color, label, offsetDir) {
+          const r = 13 * k;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+          ctx.fill();
+          ctx.lineWidth = 2.2 * k;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x - r * 0.65, y); ctx.lineTo(x - 2.5 * k, y);
+          ctx.moveTo(x + 2.5 * k, y);  ctx.lineTo(x + r * 0.65, y);
+          ctx.moveTo(x, y - r * 0.65); ctx.lineTo(x, y - 2.5 * k);
+          ctx.moveTo(x, y + 2.5 * k);  ctx.lineTo(x, y + r * 0.65);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.3 * k;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x, y, 2 * k, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          const lx = x + offsetDir.dx * 22 * k;
+          const ly = y + offsetDir.dy * 22 * k;
+          ctx.font = `700 ${Math.round(11 * k)}px sans-serif`;
+          const tw = ctx.measureText(label).width;
+          const bw = tw + 10 * k;
+          const bh = 16 * k;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 4 * k);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, lx, ly + 0.5 * k);
+        }
+
+        drawReticle(photoState.zeroPt.x, photoState.zeroPt.y, '#34d399', '0', { dx: -0.9, dy: 0.9 });
+        if (geom.hasMid) {
+          drawReticle(photoState.midPt.x, photoState.midPt.y, '#a78bfa', '中', { dx: 0, dy: -1.15 });
+        }
+        drawReticle(photoState.fullPt.x, photoState.fullPt.y, '#fb7185', '满', { dx: 0.9, dy: 0.9 });
+        drawReticle(tipX, tipY, '#22d3ee', '针', { dx: 0, dy: 1.15 });
+
+        if (photoState.manualPivot) {
+          drawReticle(geom.px, Math.min(h - 14 * k, Math.max(14 * k, geom.py)), '#fbbf24', '轴', { dx: 0, dy: 1.1 });
+        }
+
+        // 5. 3.5x HD Magnifier Loupe during dragging
+        if (photoState.dragTarget) {
+          const targetPt = photoState.dragTarget === 'zero' ? photoState.zeroPt
+            : photoState.dragTarget === 'mid' ? photoState.midPt
+            : photoState.dragTarget === 'full' ? photoState.fullPt
+            : photoState.dragTarget === 'pivot' ? photoState.pivot
+            : { x: tipX, y: tipY };
+
+          const loupeR = 68 * k;
+          const zoom = 3.5;
+          const lx = targetPt.x > w * 0.5 ? (loupeR + 18 * k) : (w - loupeR - 18 * k);
+          const ly = loupeR + 18 * k;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+
+          const srcSize = (loupeR * 2) / zoom;
+          ctx.drawImage(
+            photoState.offscreen,
+            targetPt.x - srcSize / 2,
+            targetPt.y - srcSize / 2,
+            srcSize,
+            srcSize,
+            lx - loupeR,
+            ly - loupeR,
+            loupeR * 2,
+            loupeR * 2
+          );
+
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.92)';
+          ctx.lineWidth = 1.4 * k;
+          ctx.beginPath();
+          ctx.moveTo(lx - loupeR, ly); ctx.lineTo(lx + loupeR, ly);
+          ctx.moveTo(lx, ly - loupeR); ctx.lineTo(lx, ly + loupeR);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3 * k;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        const degL = Math.abs((geom.spanL * 180) / Math.PI).toFixed(1);
+        const degR = Math.abs((geom.spanR * 180) / Math.PI).toFixed(1);
+        const pivotModeText = photoState.manualPivot ? '螺丝中心轴心' : '三点反推轴心';
+        const rInfo = `r0=${Math.round(geom.r0)} / r1=${Math.round(geom.r1)}`;
+        document.getElementById('cvAngleInfo').textContent =
+          `${pivotModeText} ｜ ${rInfo} ｜ 左 ${degL}° / 右 ${degR}° ｜ 偏转 ${(state.deflection * 100).toFixed(2)}%`;
+
+        const badge = document.getElementById('cvStatusBadge');
+        if (photoState.demoTruth && photoState.demoTruth.rangeId === state.rangeId) {
+          const detectedTicks = state.deflection * cfg.totalDivs;
+          const errTicks = Math.abs(detectedTicks - photoState.demoTruth.ticks);
+          badge.className = 'cv-status-pill';
+          badge.textContent = `✓ 仿真校验：真值 ${photoState.demoTruth.ticks} 格 / 识别 ${detectedTicks.toFixed(2)} 格（误差 ${errTicks.toFixed(2)} 格 · 置信度 ${photoState.confidence}%）`;
+        } else if (photoState.confidence >= 52) {
+          badge.className = 'cv-status-pill';
+          badge.textContent = `✓ 已双侧脊线锁定黑针（置信度 ${photoState.confidence}%）`;
+        } else {
+          badge.className = 'cv-status-pill warn';
+          badge.textContent = `请把「轴」对准调零螺丝、「0 / 满」对准外弧两端刻度`;
+        }
+      }
+
+      // =========================================================================
+      // 5. Virtual SVG Dial Geometry & Rendering
+      // =========================================================================
+      const CX = 260;
+      const CY = 294;
+      const MIN_ANG = -46;
+      const MAX_ANG = 46;
+
+      function polar(r, degFromTop) {
+        const rad = ((degFromTop - 90) * Math.PI) / 180;
+        return { x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad) };
+      }
+
+      function arcPath(r, startDeg, endDeg) {
+        const p1 = polar(r, startDeg);
+        const p2 = polar(r, endDeg);
+        const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+        return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+      }
+
+      function fracToDeg(f) {
+        return MIN_ANG + f * (MAX_ANG - MIN_ANG);
+      }
+
+      function buildDialSvg() {
+        const cfg = RANGES[state.rangeId];
+        const activeMain = cfg.scaleKey;
+        const activePeak = cfg.peakScaleKey;
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const g = document.getElementById('svgScales');
+        g.innerHTML = '';
+
+        function el(tag, attrs, text) {
+          const node = document.createElementNS(svgNS, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
+
+        // Optimal upper 2/3 reading zone highlight for SHOCK MIU ranges
+        if (cfg.isMiu) {
+          const upperStartDeg = fracToDeg(1 / 3);
+          const rBand = activeMain === 'miu3' ? 226 : 168;
+          g.appendChild(el('path', {
+            d: arcPath(rBand, upperStartDeg, MAX_ANG),
+            fill: 'none', stroke: 'rgba(37, 99, 235, 0.13)', 'stroke-width': '16'
+          }));
+        }
+
+        function drawScaleTrack(opts) {
+          const group = el('g', {
+            opacity: opts.isActive ? '1' : '0.18',
+            style: 'transition: opacity 0.18s ease;'
+          });
+          const dir = opts.side === 'up' ? 1 : -1;
+          for (let i = 0; i <= opts.totalTicks; i++) {
+            const f = opts.tickFrac ? opts.tickFrac(i) : i / opts.totalTicks;
+            if (f > 1.001) continue;
+            const deg = fracToDeg(f);
+            const isMajor = opts.isMajor(i);
+            const isMed = !isMajor && opts.isMed(i);
+            const len = isMajor ? 10 : isMed ? 7 : 4.5;
+            const p1 = polar(opts.r, deg);
+            const p2 = polar(opts.r + dir * len, deg);
+
+            group.appendChild(el('line', {
+              x1: p1.x.toFixed(2), y1: p1.y.toFixed(2),
+              x2: p2.x.toFixed(2), y2: p2.y.toFixed(2),
+              stroke: opts.color,
+              'stroke-width': isMajor ? (opts.isActive ? '1.9' : '1.2') : (isMed ? '1.15' : '0.8')
+            }));
+
+            if (isMajor && opts.labelFor) {
+              const lbl = opts.labelFor(i);
+              if (lbl !== null && lbl !== '') {
+                const lp = polar(opts.r + dir * (len + opts.labelOffset), deg);
+                group.appendChild(el('text', {
+                  x: lp.x.toFixed(2), y: lp.y.toFixed(2),
+                  fill: opts.color,
+                  'font-size': opts.isActive ? opts.fontSize + 1 : opts.fontSize,
+                  'font-weight': opts.isActive ? '700' : '500',
+                  'font-family': 'ui-monospace, monospace',
+                  'text-anchor': 'middle',
+                  'dominant-baseline': 'central',
+                  transform: `rotate(${deg.toFixed(1)} ${lp.x.toFixed(2)} ${lp.y.toFixed(2)})`
+                }, lbl));
+              }
+            }
+          }
+          g.appendChild(group);
+        }
+
+        // Arc 1 (r = 226): BURN 0-100 (up) & MIU 0-3.0 (down)
+        const arc1Active = activeMain === 'burn100' || activeMain === 'miu3';
+        g.appendChild(el('path', {
+          d: arcPath(226, MIN_ANG, MAX_ANG),
+          fill: 'none', stroke: arc1Active ? '#0f172a' : '#94a3b8',
+          'stroke-width': arc1Active ? '1.8' : '1', opacity: arc1Active ? '1' : '0.28'
+        }));
+
+        drawScaleTrack({
+          r: 226, side: 'up', color: activeMain === 'burn100' ? '#b45309' : '#1f2937',
+          isActive: activeMain === 'burn100', totalTicks: 50,
+          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
+          labelFor: (i) => String(i * 2), labelOffset: 10, fontSize: 10.5
+        });
+
+        drawScaleTrack({
+          r: 226, side: 'down', color: activeMain === 'miu3' ? '#1d4ed8' : '#1f2937',
+          isActive: activeMain === 'miu3', totalTicks: 60,
+          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
+          labelFor: (i) => {
+            const v = i * 0.05;
+            if (v === 0) return '0';
+            if (v === 0.5) return '.5';
+            return v.toFixed(1);
+          },
+          labelOffset: 10, fontSize: 10.5
+        });
+
+        // Arc 2 (r = 168): MIU 0-1.0 (up) & PEAK 0-1.4 (down)
+        const arc2Active = activeMain === 'miu1' || activePeak === 'peak14';
+        g.appendChild(el('path', {
+          d: arcPath(168, MIN_ANG, MAX_ANG),
+          fill: 'none', stroke: arc2Active ? '#0f172a' : '#94a3b8',
+          'stroke-width': arc2Active ? '1.6' : '1', opacity: arc2Active ? '1' : '0.25'
+        }));
+
+        drawScaleTrack({
+          r: 168, side: 'up', color: activeMain === 'miu1' ? '#1d4ed8' : '#1f2937',
+          isActive: activeMain === 'miu1', totalTicks: 50,
+          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
+          labelFor: (i) => {
+            const v = i * 0.02;
+            if (v === 0) return '0';
+            if (v < 1) return v.toFixed(1).replace(/^0/, '');
+            return '1.0';
+          },
+          labelOffset: 9, fontSize: 10
+        });
+
+        drawScaleTrack({
+          r: 168, side: 'down', color: '#dc2626', isActive: activePeak === 'peak14',
+          totalTicks: 35, tickFrac: (i) => (i * 0.04) * 0.707,
+          isMajor: (i) => i % 5 === 0, isMed: () => false,
+          labelFor: (i) => {
+            const v = i * 0.04;
+            if (v === 0) return '';
+            if (v < 1) return v.toFixed(1).replace(/^0/, '');
+            return v.toFixed(1);
+          },
+          labelOffset: 8.5, fontSize: 9
+        });
+
+        // Arc 3 (r = 116): PEAK 0-4.2 (up) & VOLTS 0-300 (down)
+        const arc3Active = activeMain === 'volts300' || activePeak === 'peak42';
+        g.appendChild(el('path', {
+          d: arcPath(116, MIN_ANG, MAX_ANG),
+          fill: 'none', stroke: arc3Active ? '#0f172a' : '#94a3b8',
+          'stroke-width': arc3Active ? '1.6' : '1', opacity: arc3Active ? '1' : '0.25'
+        }));
+
+        drawScaleTrack({
+          r: 116, side: 'up', color: '#dc2626', isActive: activePeak === 'peak42',
+          totalTicks: 42, tickFrac: (i) => ((i * 0.1) * 0.707) / 3,
+          isMajor: (i) => i % 5 === 0, isMed: () => false,
+          labelFor: (i) => {
+            const v = i * 0.1;
+            if (v === 0) return '';
+            if (v === 0.5) return '.5';
+            return v.toFixed(1);
+          },
+          labelOffset: 8, fontSize: 8.5
+        });
+
+        drawScaleTrack({
+          r: 116, side: 'down', color: activeMain === 'volts300' ? '#4338ca' : '#1f2937',
+          isActive: activeMain === 'volts300', totalTicks: 60,
+          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
+          labelFor: (i) => (i === 0 ? '' : String(i * 5)),
+          labelOffset: 9.5, fontSize: 9.5
+        });
+
+        g.appendChild(el('text', {
+          x: 108, y: 74, fill: activeMain === 'burn100' ? '#b45309' : '#64748b',
+          'font-size': '9.5', 'font-weight': '600', 'text-anchor': 'middle',
+          transform: 'rotate(-24 108 74)', opacity: activeMain === 'burn100' ? '1' : '0.45'
+        }, 'BURN HAZARD mA R.M.S.'));
+
+        g.appendChild(el('text', {
+          x: 418, y: 78, fill: activeMain === 'burn100' ? '#b45309' : '#64748b',
+          'font-size': '9.5', 'font-weight': '600', 'text-anchor': 'middle',
+          transform: 'rotate(25 418 78)', opacity: activeMain === 'burn100' ? '1' : '0.45'
+        }, 'BURN HAZARD'));
+
+        g.appendChild(el('path', {
+          d: arcPath(72, -16, 16), fill: 'none', stroke: '#15803d', 'stroke-width': '1.6', opacity: '0.68'
+        }));
+        g.appendChild(el('text', {
+          x: 260, y: 217, fill: '#15803d', 'font-size': '8.5', 'font-weight': '700',
+          'text-anchor': 'middle', opacity: '0.78'
+        }, 'BATT. OK'));
+
+        g.appendChild(el('text', {
+          x: 260, y: 250, fill: '#1f2937', 'font-size': '18', 'font-style': 'italic',
+          'font-weight': '700', 'font-family': 'Georgia, serif', 'text-anchor': 'middle'
+        }, 'Simpson'));
+
+        g.appendChild(el('text', {
+          x: 18, y: 294, fill: '#64748b', 'font-size': '8.5'
+        }, '1 MIU PEAK = 0.707 MIU RMS'));
+
+        g.appendChild(el('text', {
+          x: 502, y: 294, fill: '#1d4ed8', 'font-size': '9.5', 'font-weight': '700',
+          'font-family': 'ui-monospace, monospace', 'text-anchor': 'end'
+        }, `ACTIVE: ${cfg.scaleName} (×${cfg.multiplier})`));
+      }
+
+      function updateNeedlePosition() {
+        const deg = fracToDeg(state.deflection);
+        const wrap = document.getElementById('svgNeedlePivotWrap');
+        wrap.classList.toggle('needle-smooth', !!state.smoothNeedle);
+        wrap.style.transform = `rotate(${deg.toFixed(3)}deg)`;
+      }
+
+      // =========================================================================
+      // 6. Calculation & Compliance Judgement Helpers
+      // =========================================================================
+      function getAccuracyInfo(cfg) {
+        const isLetGo = cfg.isMiu && state.response === 'LET GO';
+        const pct = isLetGo ? cfg.accuracyLetGoPct : cfg.accuracyReactPct;
+        const imp = isLetGo ? cfg.impedanceLetGo : cfg.impedanceReact;
+        return { pct, imp };
+      }
+
+      function getComputedValues() {
+        const cfg = RANGES[state.rangeId];
+        const acc = getAccuracyInfo(cfg);
+        const totalTicks = state.deflection * cfg.totalDivs;
+        const dialRaw = state.deflection * cfg.dialMax;
+        const trueVal = dialRaw * cfg.multiplier;
+        const peakFactor = state.peakMode === 'dial0707' ? (1 / 0.707) : Math.SQRT2;
+        const peakVal = cfg.isMiu ? trueVal * peakFactor : null;
+        const valPerDiv = cfg.fullScale / cfg.totalDivs;
+        const tolVal = cfg.fullScale * (acc.pct / 100);
+
+        const majorIdx = Math.min(
+          cfg.majors.length - 1,
+          Math.floor((totalTicks + 1e-9) / cfg.divsPerMajor)
+        );
+        const majorVal = cfg.majors[majorIdx];
+        const subTicks = Math.max(0, totalTicks - majorIdx * cfg.divsPerMajor);
+
+        return { cfg, acc, totalTicks, dialRaw, trueVal, peakVal, valPerDiv, tolVal, majorIdx, majorVal, subTicks };
+      }
+
+      function evaluateCompliance(v) {
+        const cfg = v.cfg;
+        if (!cfg.isMiu && cfg.id === 'volts_300') {
+          const isHigh = v.trueVal > 250;
+          return {
+            mode: 'volts',
+            pass: !isHigh,
+            text: isHigh ? '高压预警 (>250V)' : '市电电压监测',
+            ratio: Math.min(100, (v.trueVal / 300) * 100),
+            limitLabel: 'VOLTS 0–300V 监测'
+          };
+        }
+
+        if (state.limitPreset === 'off') {
+          return { mode: 'off', pass: null, text: '已关闭判定', ratio: 0, limitLabel: '未启用判定' };
+        }
+
+        let limitVal = 0.5;
+        let limitUnit = cfg.shortUnit;
+        let label = '';
+
+        if (state.limitPreset === 'custom') {
+          limitVal = Math.max(1e-6, state.customLimit || 0.5);
+          label = `自定义 ≤${limitVal} ${limitUnit}`;
+        } else {
+          const preset = LIMIT_PRESETS[state.limitPreset] || LIMIT_PRESETS.ansi_05;
+          limitVal = preset.limit;
+          limitUnit = preset.unit;
+          label = preset.label;
+        }
+
+        // Skip mismatch between mA BURN and MIU presets unless user picked burn_70 or custom
+        if (state.limitPreset !== 'custom' && limitUnit !== cfg.shortUnit) {
+          return {
+            mode: 'mismatch',
+            pass: null,
+            text: `限值单位 (${limitUnit}) ≠ 当前 (${cfg.shortUnit})`,
+            ratio: 0,
+            limitLabel: label
+          };
+        }
+
+        const ratio = (v.trueVal / limitVal) * 100;
+        const pass = v.trueVal <= limitVal + 1e-9;
+        return {
+          mode: 'active',
+          pass,
+          text: pass ? '合格 PASS' : '超限 FAIL',
+          ratio,
+          limitVal,
+          limitUnit,
+          limitLabel: label
+        };
+      }
+
+      function getOutputComputed() {
+        const cfg = RANGES[state.rangeId];
+        const vInVolts = state.outUnit === 'mV' ? state.outVolt / 1000 : state.outVolt;
+        const safeV = Number.isFinite(vInVolts) && vInVolts >= 0 ? vInVolts : 0;
+        const convertedVal = safeV * cfg.fullScale;
+        const unitLabel = cfg.isMiu
+          ? (state.outType === 'PEAK' ? 'MIU PEAK' : 'MIU RMS')
+          : (state.outType === 'PEAK' ? 'mA PEAK' : 'mA RMS');
+        return { vInVolts: safeV, convertedVal, unitLabel };
+      }
+
+      function clampDeflection(d, continuousOverride) {
+        const cfg = RANGES[state.rangeId];
+        let clamped = Math.max(0, Math.min(1, d));
+        const shouldSnap = continuousOverride ? false : state.snapHalf;
+        if (shouldSnap) {
+          const ticks = Math.round(clamped * cfg.totalDivs * 2) / 2;
+          clamped = ticks / cfg.totalDivs;
+        }
+        return clamped;
+      }
+
+      function formatClean(num, decimals) {
+        if (!Number.isFinite(num)) return '0';
+        return num.toFixed(decimals);
+      }
+
+      // =========================================================================
+      // 7. Render UI
+      // =========================================================================
+      function renderAll(skipInputSync) {
+        const v = getComputedValues();
+        const cfg = v.cfg;
+        const comp = evaluateCompliance(v);
+
+        document.querySelectorAll('.range-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.range === state.rangeId);
+        });
+
+        const respGroup = document.getElementById('responseGroup');
+        respGroup.style.opacity = cfg.isMiu ? '1' : '0.42';
+        respGroup.style.pointerEvents = cfg.isMiu ? 'auto' : 'none';
+        document.querySelectorAll('.resp-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.response === state.response);
+        });
+
+        document.getElementById('networkSpecText').textContent =
+          `等效输入：${v.acc.imp} ｜ 精度 ±${v.acc.pct}% FS @60Hz`;
+        document.getElementById('rangeScaleQuickTip').textContent =
+          `读取：${cfg.scaleName} × ${cfg.multiplier}`;
+
+        const isPhoto = state.leftMode === 'photo';
+        document.getElementById('btnLeftPhotoMode').classList.toggle('active', isPhoto);
+        document.getElementById('btnLeftDialMode').classList.toggle('active', !isPhoto);
+        document.getElementById('leftPhotoPanel').classList.toggle('hidden', !isPhoto);
+        document.getElementById('leftDialPanel').classList.toggle('hidden', isPhoto);
+
+        document.getElementById('photoDropZone').classList.toggle('hidden', photoState.hasImage);
+        document.getElementById('photoCanvasWrap').classList.toggle('hidden', !photoState.hasImage);
+        document.getElementById('btnAutoDetect').classList.toggle('hidden', !photoState.hasImage);
+        document.getElementById('btnToggleContrast').classList.toggle('hidden', !photoState.hasImage);
+        document.getElementById('btnResetAnchors').classList.toggle('hidden', !photoState.hasImage);
+        document.getElementById('btnRotatePhoto').classList.toggle('hidden', !photoState.hasImage);
+
+        const contrastBtn = document.getElementById('btnToggleContrast');
+        contrastBtn.textContent = photoState.enhanceContrast ? '🔆 已增强' : '🔆 增强';
+        contrastBtn.classList.toggle('btn-dark-primary', photoState.enhanceContrast);
+
+        const showMidLegend = !photoState.manualPivot || photoState.useMidCalib;
+        document.getElementById('legendMidItem').classList.toggle('hidden', !showMidLegend);
+
+        if (photoState.hasImage) drawPhotoOverlay();
+
+        buildDialSvg();
+        updateNeedlePosition();
+
+        const slider = document.getElementById('deflectionSlider');
+        slider.max = String(cfg.totalDivs);
+        slider.step = state.snapHalf ? '0.5' : '0.05';
+        slider.value = v.totalTicks.toFixed(2);
+        document.getElementById('sliderMaxLabel').textContent = `${cfg.totalDivs}格`;
+
+        const badgeText = cfg.isMiu ? `${cfg.label} · ${state.response}` : cfg.label;
+        document.getElementById('activeRangeBadge').textContent = badgeText;
+
+        const primaryEl = document.getElementById('readoutPrimary');
+        primaryEl.textContent = formatClean(v.trueVal, cfg.decimals);
+        document.getElementById('readoutUnit').textContent = cfg.unit;
+
+        const statusBadge = document.getElementById('limitStatusBadge');
+        const fillEl = document.getElementById('limitProgressFill');
+        const ratioEl = document.getElementById('limitRatioText');
+        document.getElementById('inputCustomLimit').classList.toggle('hidden', state.limitPreset !== 'custom');
+
+        if (comp.mode === 'active') {
+          statusBadge.className = comp.pass ? 'badge-pass' : 'badge-fail';
+          statusBadge.textContent = comp.text;
+          primaryEl.classList.toggle('is-fail', !comp.pass);
+          const pct = Math.min(100, comp.ratio);
+          fillEl.style.width = `${pct.toFixed(1)}%`;
+          fillEl.className = `limit-fill ${!comp.pass ? 'fail' : (pct >= 75 ? 'warn' : '')}`;
+          ratioEl.textContent = `占限值 ${comp.ratio.toFixed(1)}%`;
+        } else if (comp.mode === 'volts') {
+          statusBadge.className = comp.pass ? 'badge-info-dark' : 'badge-fail';
+          statusBadge.textContent = comp.text;
+          primaryEl.classList.toggle('is-fail', !comp.pass);
+          fillEl.style.width = `${comp.ratio.toFixed(1)}%`;
+          fillEl.className = `limit-fill ${!comp.pass ? 'fail' : ''}`;
+          ratioEl.textContent = `满偏占比 ${comp.ratio.toFixed(1)}%`;
+        } else {
+          statusBadge.className = 'badge-info-dark';
+          statusBadge.textContent = comp.text;
+          primaryEl.classList.remove('is-fail');
+          fillEl.style.width = '0%';
+          fillEl.className = 'limit-fill';
+          ratioEl.textContent = '—';
+        }
+
+        const peakRow = document.getElementById('peakRow');
+        if (cfg.isMiu) {
+          peakRow.classList.remove('hidden');
+          document.getElementById('readoutPeak').textContent = formatClean(v.peakVal, cfg.decimals);
+          document.querySelectorAll('.peak-mode-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.peakmode === state.peakMode);
+          });
+        } else {
+          peakRow.classList.add('hidden');
+        }
+
+        document.getElementById('readoutScaleDesc').textContent =
+          `${cfg.scaleName} × ${cfg.multiplier} ｜ 每格 ${Number(v.valPerDiv.toFixed(4))} ${cfg.shortUnit}`;
+        const tolStr = Number((v.tolVal + 1e-12).toFixed(Math.min(4, cfg.decimals))).toString();
+        document.getElementById('readoutTolerance').textContent =
+          `精度 ±${tolStr} (${v.acc.pct}% FS @60Hz)`;
+
+        const subFmt = Number(v.subTicks.toFixed(2));
+        const totalFmt = Number(v.totalTicks.toFixed(2));
+        document.getElementById('positionSummary').textContent =
+          `大刻度 ${v.majorVal} 后 +${subFmt} 格（共 ${totalFmt} / ${cfg.totalDivs} 格）`;
+        document.getElementById('positionSummaryShort').textContent = `${totalFmt} / ${cfg.totalDivs} 格`;
+
+        // Official Manual Section 7.5 Auto-Range Recommendation
+        const adviceBanner = document.getElementById('rangeAdviceBanner');
+        const adviceText = document.getElementById('rangeAdviceText');
+        const adviceBtn = document.getElementById('btnApplyAdvice');
+        let suggestedRange = null;
+        let adviceMsg = '';
+
+        if (cfg.isMiu) {
+          if (state.deflection > 0 && state.deflection < 1 / 3 && cfg.lowerRange) {
+            const targetCfg = RANGES[cfg.lowerRange];
+            if (v.trueVal <= targetCfg.fullScale * 0.98) {
+              suggestedRange = cfg.lowerRange;
+              adviceMsg = `手册第 7.5 节建议：指针低于 1/3 满偏，建议切至 ${targetCfg.shortLabel} 档落在上 2/3 精准区`;
+            }
+          } else if (state.deflection > 0.95 && cfg.higherRange) {
+            const targetCfg = RANGES[cfg.higherRange];
+            suggestedRange = cfg.higherRange;
+            adviceMsg = `指针接近满偏 (>95%)，建议切至 ${targetCfg.shortLabel} 档防过载`;
+          }
+        }
+
+        if (suggestedRange) {
+          adviceBanner.classList.remove('hidden');
+          adviceText.textContent = adviceMsg;
+          adviceBtn.dataset.targetRange = suggestedRange;
+        } else {
+          adviceBanner.classList.add('hidden');
+          delete adviceBtn.dataset.targetRange;
+        }
+
+        // Right card tabs
+        const isDialTab = state.activeTab === 'dial';
+        const isOutTab = state.activeTab === 'output';
+        const isOvTab = state.activeTab === 'overload';
+        document.getElementById('tabDialMode').classList.toggle('active', isDialTab);
+        document.getElementById('tabOutputMode').classList.toggle('active', isOutTab);
+        document.getElementById('tabOverloadMode').classList.toggle('active', isOvTab);
+        document.getElementById('panelDialMode').classList.toggle('hidden', !isDialTab);
+        document.getElementById('panelOutputMode').classList.toggle('hidden', !isOutTab);
+        document.getElementById('panelOverloadMode').classList.toggle('hidden', !isOvTab);
+
+        // Major & Sub Tick Pickers
+        document.getElementById('majorHint').textContent = `${cfg.scaleName}（共 ${cfg.totalDivs} 格）`;
+        document.getElementById('subHint').textContent = `每格 = ${Number(v.valPerDiv.toFixed(4))} ${cfg.shortUnit}`;
+        document.getElementById('halfTickValHint').textContent = `+${Number((v.valPerDiv / 2).toFixed(5))} ${cfg.shortUnit}`;
+
+        const majorContainer = document.getElementById('majorChips');
+        majorContainer.innerHTML = '';
+        cfg.majors.forEach((mVal, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          if (idx === v.majorIdx) btn.classList.add('active');
+          btn.textContent = String(mVal);
+          btn.addEventListener('click', () => {
+            state.smoothNeedle = true;
+            state.deflection = Math.min(1, (idx * cfg.divsPerMajor) / cfg.totalDivs);
+            renderAll();
+          });
+          majorContainer.appendChild(btn);
+        });
+
+        const subContainer = document.getElementById('subChips');
+        subContainer.innerHTML = '';
+        const intSub = Math.floor(v.subTicks + 1e-9);
+        const hasHalf = v.subTicks - intSub >= 0.25;
+        const isAtMaxMajor = v.majorIdx === cfg.majors.length - 1;
+
+        for (let s = 0; s < cfg.divsPerMajor; s++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sub-chip-btn';
+          if (isAtMaxMajor && s > 0) {
+            btn.disabled = true;
+          } else if (s === intSub) {
+            btn.classList.add('active');
+          }
+          btn.textContent = `+${s}`;
+          btn.addEventListener('click', () => {
+            state.smoothNeedle = true;
+            const halfAdd = document.getElementById('chkPlusHalf').checked ? 0.5 : 0;
+            const newTicks = Math.min(cfg.totalDivs, v.majorIdx * cfg.divsPerMajor + s + halfAdd);
+            state.deflection = newTicks / cfg.totalDivs;
+            renderAll();
+          });
+          subContainer.appendChild(btn);
+        }
+
+        const chkPlusHalf = document.getElementById('chkPlusHalf');
+        chkPlusHalf.checked = hasHalf;
+        chkPlusHalf.disabled = isAtMaxMajor;
+
+        if (!skipInputSync) {
+          document.getElementById('inputTotalTicks').value = Number(v.totalTicks.toFixed(2));
+          document.getElementById('inputDialRaw').value = Number(v.dialRaw.toFixed(cfg.rawDecimals + 1));
+          document.getElementById('inputTrueVal').value = Number(v.trueVal.toFixed(cfg.decimals));
+        }
+
+        // OUTPUT Tab
+        const outWarn = document.getElementById('outputVoltsWarning');
+        const outForm = document.getElementById('outputCalcForm');
+        if (!cfg.hasOutput) {
+          outWarn.classList.remove('hidden');
+          outForm.classList.add('hidden');
+        } else {
+          outWarn.classList.add('hidden');
+          outForm.classList.remove('hidden');
+          const outRes = getOutputComputed();
+          document.getElementById('outResultLabel').textContent =
+            `换算结果（当前档位 1V = ${cfg.fullScale} ${cfg.shortUnit}）`;
+          document.getElementById('outResultVal').textContent =
+            formatClean(outRes.convertedVal, cfg.decimals);
+          document.getElementById('outResultUnit').textContent = outRes.unitLabel;
+        }
+
+        // Overload Cross-Check Tab
+        renderOverloadPanel(v);
+
+        renderLogs();
+      }
+
+      function renderOverloadPanel(v) {
+        const baseEl = document.getElementById('ovBaseText');
+        const compEl = document.getElementById('ovCompareText');
+        const verdictEl = document.getElementById('ovVerdictBanner');
+        const btnJump = document.getElementById('btnJumpHigherRange');
+
+        btnJump.disabled = !v.cfg.higherRange;
+        btnJump.style.opacity = v.cfg.higherRange ? '1' : '0.4';
+
+        if (!state.overloadBase) {
+          baseEl.textContent = '尚未锁定基准';
+          compEl.textContent = '等待切至高一档复测';
+          verdictEl.style.background = '#ffffff';
+          verdictEl.style.color = 'var(--ink-secondary)';
+          verdictEl.textContent = '请先锁定当前档位实测值，再切高一档复测（手册第 10 节）。';
+          return;
+        }
+
+        const b = state.overloadBase;
+        baseEl.textContent = `${b.shortLabel} = ${b.val.toFixed(4)} ${b.unit}`;
+        compEl.textContent = `${v.cfg.shortLabel} = ${formatClean(v.trueVal, v.cfg.decimals)} ${v.cfg.shortUnit}`;
+
+        if (b.rangeId === v.cfg.id) {
+          verdictEl.style.background = '#eff6ff';
+          verdictEl.style.color = '#1e40af';
+          verdictEl.textContent = v.cfg.higherRange
+            ? `已锁定基准。请点击右侧「切至高一档 (${RANGES[v.cfg.higherRange].shortLabel})」并调整指针到复测读数。`
+            : '当前已是最高档位。';
+          return;
+        }
+
+        if (b.unit !== v.cfg.shortUnit) {
+          verdictEl.style.background = '#fffbeb';
+          verdictEl.style.color = '#92400e';
+          verdictEl.textContent = '基准单位与当前档位不同，请在 MIU 同类电流档间比较。';
+          return;
+        }
+
+        const denom = Math.max(1e-6, Math.max(b.val, v.trueVal));
+        const diffPct = (Math.abs(v.trueVal - b.val) / denom) * 100;
+        if (diffPct <= 4.0) {
+          verdictEl.style.background = '#ecfdf5';
+          verdictEl.style.color = '#065f46';
+          verdictEl.textContent = `✅ 未过载：两档偏差 ${diffPct.toFixed(1)}%（≤4% FS 正常误差范围），初测读数准确可信。`;
+        } else {
+          verdictEl.style.background = '#fff1f2';
+          verdictEl.style.color = '#9f1239';
+          verdictEl.textContent = `⚠️ 疑似放大器过载：两档偏差达 ${diffPct.toFixed(1)}%！请舍弃低档读数，改用高档位 (${v.cfg.shortLabel}) 重新测试。`;
+        }
+      }
+
+      function renderLogs() {
+        const tbody = document.getElementById('logTableBody');
+        document.getElementById('logCountBadge').textContent = `已记录 ${state.logs.length} 条`;
+
+        if (state.logs.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" style="padding:28px 16px;text-align:center;color:var(--ink-muted);font-size:12.5px;">
+                暂无测试台账记录。完成拍照识别或模拟表盘读数后，点击「记录读数」即可持久化保存。
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = state.logs.map((item, idx) => {
+          const stClass = item.status === 'PASS' ? 'pass' : (item.status === 'FAIL' ? 'fail' : 'neutral');
+          const stText = item.status === 'PASS' ? '合格' : (item.status === 'FAIL' ? '超限' : '—');
+          return `
+            <tr>
+              <td class="font-mono-num" style="color:var(--ink-muted);">${state.logs.length - idx}</td>
+              <td class="font-mono-num" style="color:var(--ink-secondary);white-space:nowrap;">${escapeHtml(item.time)}</td>
+              <td style="white-space:nowrap;">
+                <strong>${escapeHtml(item.rangeLabel)}</strong>
+                ${item.response ? `<span style="margin-left:4px;padding:2px 6px;border-radius:4px;background:#eef2f7;font-size:11px;font-family:var(--font-mono);">${escapeHtml(item.response)}</span>` : ''}
+              </td>
+              <td class="font-mono-num" style="color:var(--ink-secondary);white-space:nowrap;">${escapeHtml(item.ticksDesc)}</td>
+              <td class="font-mono-num" style="font-weight:700;color:var(--accent-emerald-deep);white-space:nowrap;">${escapeHtml(item.rmsText)}</td>
+              <td class="font-mono-num" style="font-weight:600;color:var(--accent-rose-deep);white-space:nowrap;">${escapeHtml(item.peakText)}</td>
+              <td><span class="status-chip ${stClass}">${stText}</span></td>
+              <td>${escapeHtml(item.note || '—')}</td>
+              <td class="print-hide-col" style="text-align:right;white-space:nowrap;">
+                ${item.rangeId ? `<button type="button" data-restore-id="${escapeHtml(item.id)}" style="border:none;background:transparent;color:var(--accent-blue);font-size:12px;font-weight:600;margin-right:6px;">回填</button>` : ''}
+                <button type="button" data-del-id="${escapeHtml(item.id)}" style="border:none;background:transparent;color:var(--ink-muted);font-size:12px;font-weight:600;">删除</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 8. Toast & Clipboard Helpers
+      // =========================================================================
+      function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        while (container.children.length >= 1) {
+          container.removeChild(container.firstChild);
+        }
+        const el = document.createElement('div');
+        el.className = `toast-item ${type === 'warn' ? 'warn' : ''}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2300);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('复制失败，请手动选中复制', 'warn');
+        }
+        ta.remove();
+      }
+
+      // =========================================================================
+      // 9. Photo Canvas Pointer Interaction
+      // =========================================================================
+      const photoCanvas = document.getElementById('photoCanvas');
+
+      function getCanvasPoint(evt) {
+        const rect = photoCanvas.getBoundingClientRect();
+        return {
+          x: (evt.clientX - rect.left) * (photoState.width / rect.width),
+          y: (evt.clientY - rect.top) * (photoState.height / rect.height)
+        };
+      }
+
+      photoCanvas.addEventListener('pointerdown', (e) => {
+        if (!photoState.hasImage) return;
+        const pt = getCanvasPoint(e);
+        const geom = getCalibratedArcGeometry();
+        const activeAng = deflectionToAngle(state.deflection, geom);
+        const activeRad = radiusAtDeflection(state.deflection, geom);
+        const tipPt = {
+          x: geom.px + activeRad * Math.cos(activeAng),
+          y: geom.py + activeRad * Math.sin(activeAng)
+        };
+
+        const hitR = Math.max(30, photoState.width * 0.048);
+        const candidates = [
+          { key: 'zero', d: Math.hypot(pt.x - photoState.zeroPt.x, pt.y - photoState.zeroPt.y) },
+          { key: 'full', d: Math.hypot(pt.x - photoState.fullPt.x, pt.y - photoState.fullPt.y) },
+          { key: 'needle', d: Math.hypot(pt.x - tipPt.x, pt.y - tipPt.y) }
+        ];
+        if (geom.hasMid) {
+          candidates.push({ key: 'mid', d: Math.hypot(pt.x - photoState.midPt.x, pt.y - photoState.midPt.y) });
+        }
+        if (photoState.manualPivot) {
+          candidates.push({ key: 'pivot', d: Math.hypot(pt.x - photoState.pivot.x, pt.y - photoState.pivot.y) });
+        }
+        candidates.sort((a, b) => a.d - b.d);
+
+        if (candidates[0].d <= hitR) {
+          photoState.dragTarget = candidates[0].key;
+        } else {
+          photoState.dragTarget = 'needle';
+          updateNeedleFromPhotoPoint(pt);
+        }
+
+        photoCanvas.setPointerCapture(e.pointerId);
+        renderAll();
+      });
+
+      function updateNeedleFromPhotoPoint(pt) {
+        const geom = getCalibratedArcGeometry();
+        const ang = Math.atan2(pt.y - geom.py, pt.x - geom.px);
+        const rawDefl = angleToDeflection(ang, geom);
+        state.deflection = clampDeflection(rawDefl, !state.snapHalf);
+        photoState.confidence = 100;
+      }
+
+      photoCanvas.addEventListener('pointermove', (e) => {
+        if (!photoState.dragTarget || !photoState.hasImage) return;
+        const pt = getCanvasPoint(e);
+        const clampedX = Math.max(6, Math.min(photoState.width - 6, pt.x));
+        const clampedY = Math.max(6, Math.min(photoState.height - 6, pt.y));
+
+        if (photoState.dragTarget === 'zero') {
+          photoState.zeroPt = { x: clampedX, y: clampedY };
+          if (photoState.autoTrackOnCalib) runNeedleAutoDetection();
+        } else if (photoState.dragTarget === 'mid') {
+          photoState.midPt = { x: clampedX, y: clampedY };
+          if (photoState.autoTrackOnCalib) runNeedleAutoDetection();
+        } else if (photoState.dragTarget === 'full') {
+          photoState.fullPt = { x: clampedX, y: clampedY };
+          if (photoState.autoTrackOnCalib) runNeedleAutoDetection();
+        } else if (photoState.dragTarget === 'pivot') {
+          photoState.pivot = { x: clampedX, y: pt.y };
+          if (photoState.autoTrackOnCalib) runNeedleAutoDetection();
+        } else if (photoState.dragTarget === 'needle') {
+          updateNeedleFromPhotoPoint({ x: clampedX, y: clampedY });
+        }
+
+        renderAll();
+      });
+
+      function endPhotoDrag(e) {
+        if (!photoState.dragTarget) return;
+        photoState.dragTarget = null;
+        if (e && photoCanvas.hasPointerCapture(e.pointerId)) {
+          photoCanvas.releasePointerCapture(e.pointerId);
+        }
+        drawPhotoOverlay();
+      }
+
+      photoCanvas.addEventListener('pointerup', endPhotoDrag);
+      photoCanvas.addEventListener('pointercancel', endPhotoDrag);
+
+      // =========================================================================
+      // 10. Event Wiring
+      // =========================================================================
+      const inputCam = document.getElementById('inputCameraFile');
+      const inputUp = document.getElementById('inputUploadFile');
+      const dropZone = document.getElementById('photoDropZone');
+
+      document.getElementById('btnOpenCamera').addEventListener('click', () => inputCam.click());
+      document.getElementById('btnOpenUpload').addEventListener('click', () => inputUp.click());
+      document.getElementById('btnLoadDemoPhoto').addEventListener('click', loadSyntheticDemoPhoto);
+      dropZone.addEventListener('click', () => inputUp.click());
+
+      inputCam.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadPhotoFromFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      inputUp.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadPhotoFromFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) loadPhotoFromFile(e.dataTransfer.files[0]);
+      });
+
+      document.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              loadPhotoFromFile(file);
+              showToast('已粘贴表盘照片并自动识别指针');
+              break;
+            }
+          }
+        }
+      });
+
+      document.getElementById('btnAutoDetect').addEventListener('click', () => {
+        if (!photoState.hasImage) return;
+        runNeedleAutoDetection();
+        renderAll();
+        showToast(`已重新扫描黑针（置信度 ${photoState.confidence}%）`);
+      });
+
+      document.getElementById('btnToggleContrast').addEventListener('click', () => {
+        if (!photoState.hasImage) return;
+        photoState.enhanceContrast = !photoState.enhanceContrast;
+        runNeedleAutoDetection();
+        renderAll();
+        showToast(photoState.enhanceContrast ? '已开启暗光/反光对比度增强' : '已还原原始亮度画面');
+      });
+
+      document.getElementById('btnResetAnchors').addEventListener('click', () => {
+        if (!photoState.hasImage) return;
+        estimateMeterFaceAnchors();
+        runNeedleAutoDetection();
+        renderAll();
+        showToast('已重置 轴(螺丝中心) / 0 / 满 锚点');
+      });
+
+      document.getElementById('btnRotatePhoto').addEventListener('click', () => {
+        if (!photoState.hasImage) return;
+        photoState.rotation = (photoState.rotation + 90) % 360;
+        preparePhotoBuffer(true);
+        renderAll();
+      });
+
+      document.getElementById('chkAutoTrackOnCalib').addEventListener('change', (e) => {
+        photoState.autoTrackOnCalib = e.target.checked;
+      });
+
+      document.getElementById('chkUseMidCalib').addEventListener('change', (e) => {
+        photoState.useMidCalib = e.target.checked;
+        if (photoState.autoTrackOnCalib && photoState.hasImage) runNeedleAutoDetection();
+        renderAll();
+      });
+
+      document.getElementById('chkManualPivot').addEventListener('change', (e) => {
+        photoState.manualPivot = e.target.checked;
+        if (!photoState.manualPivot) {
+          syncPivotGeometry();
+          if (photoState.autoTrackOnCalib && photoState.hasImage) runNeedleAutoDetection();
+        }
+        renderAll();
+      });
+
+      document.getElementById('btnLeftPhotoMode').addEventListener('click', () => {
+        state.leftMode = 'photo';
+        renderAll();
+      });
+      document.getElementById('btnLeftDialMode').addEventListener('click', () => {
+        state.leftMode = 'dial';
+        state.smoothNeedle = true;
+        renderAll();
+      });
+
+      document.querySelectorAll('.range-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.smoothNeedle = true;
+          state.rangeId = btn.dataset.range;
+          state.deflection = clampDeflection(state.deflection);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.resp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.response = btn.dataset.response;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.peak-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.peakMode = btn.dataset.peakmode;
+          renderAll();
+        });
+      });
+
+      document.getElementById('selectLimitPreset').addEventListener('change', (e) => {
+        state.limitPreset = e.target.value;
+        savePrefs();
+        renderAll();
+      });
+
+      document.getElementById('inputCustomLimit').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        state.customLimit = Number.isNaN(v) ? 0.5 : Math.max(0, v);
+        savePrefs();
+        renderAll();
+      });
+
+      document.getElementById('inputDutName').addEventListener('input', (e) => {
+        state.dutName = e.target.value;
+        savePrefs();
+      });
+
+      document.getElementById('tabDialMode').addEventListener('click', () => { state.activeTab = 'dial'; renderAll(); });
+      document.getElementById('tabOutputMode').addEventListener('click', () => { state.activeTab = 'output'; renderAll(); });
+      document.getElementById('tabOverloadMode').addEventListener('click', () => { state.activeTab = 'overload'; renderAll(); });
+
+      document.getElementById('inputOutVolt').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.outVolt = Number.isNaN(val) ? 0 : val;
+        renderAll(true);
+      });
+      document.getElementById('selectOutUnit').addEventListener('change', (e) => {
+        state.outUnit = e.target.value;
+        renderAll(true);
+      });
+      document.querySelectorAll('input[name="outMeasureType"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          if (e.target.checked) { state.outType = e.target.value; renderAll(true); }
+        });
+      });
+
+      document.getElementById('btnCopyOutResult').addEventListener('click', () => {
+        const cfg = RANGES[state.rangeId];
+        if (!cfg.hasOutput) return;
+        const outRes = getOutputComputed();
+        const text = `${formatClean(outRes.convertedVal, cfg.decimals)} ${outRes.unitLabel} (OUTPUT ${state.outVolt}${state.outUnit}, ${cfg.shortLabel}${cfg.isMiu ? ', ' + state.response : ''})`;
+        copyText(text, `已复制：${text}`);
+      });
+
+      document.getElementById('btnLockOverloadBase').addEventListener('click', () => {
+        const v = getComputedValues();
+        state.overloadBase = {
+          rangeId: v.cfg.id,
+          shortLabel: v.cfg.shortLabel,
+          val: v.trueVal,
+          unit: v.cfg.shortUnit
+        };
+        renderAll();
+        showToast(`已锁定初测基准：${v.cfg.shortLabel} = ${formatClean(v.trueVal, v.cfg.decimals)} ${v.cfg.shortUnit}`);
+      });
+
+      document.getElementById('btnJumpHigherRange').addEventListener('click', () => {
+        const cur = RANGES[state.rangeId];
+        if (!cur.higherRange) return;
+        const curVal = getComputedValues().trueVal;
+        state.rangeId = cur.higherRange;
+        const nextCfg = RANGES[cur.higherRange];
+        state.deflection = clampDeflection(curVal / nextCfg.fullScale);
+        renderAll();
+        showToast(`已切换至高一档 ${nextCfg.shortLabel}`);
+      });
+
+      document.getElementById('chkSnapHalf').addEventListener('change', (e) => {
+        state.snapHalf = e.target.checked;
+        state.deflection = clampDeflection(state.deflection);
+        renderAll();
+      });
+
+      document.getElementById('chkPlusHalf').addEventListener('change', (e) => {
+        state.smoothNeedle = true;
+        const v = getComputedValues();
+        const intTicks = Math.floor(v.totalTicks + 1e-9);
+        const newTicks = Math.min(v.cfg.totalDivs, intTicks + (e.target.checked ? 0.5 : 0));
+        state.deflection = newTicks / v.cfg.totalDivs;
+        renderAll();
+      });
+
+      document.getElementById('deflectionSlider').addEventListener('input', (e) => {
+        state.smoothNeedle = false;
+        const cfg = RANGES[state.rangeId];
+        const val = parseFloat(e.target.value);
+        if (!Number.isNaN(val)) {
+          state.deflection = Math.max(0, Math.min(1, val / cfg.totalDivs));
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll('.step-btn[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.smoothNeedle = true;
+          const cfg = RANGES[state.rangeId];
+          const delta = parseFloat(btn.dataset.step);
+          const curTicks = state.deflection * cfg.totalDivs;
+          const nextTicks = Math.max(0, Math.min(cfg.totalDivs, Math.round((curTicks + delta) * 2) / 2));
+          state.deflection = nextTicks / cfg.totalDivs;
+          renderAll();
+        });
+      });
+
+      document.getElementById('btnZero').addEventListener('click', () => {
+        state.smoothNeedle = true;
+        state.deflection = 0;
+        renderAll();
+      });
+
+      document.getElementById('btnApplyAdvice').addEventListener('click', (e) => {
+        const targetId = e.currentTarget.dataset.targetRange;
+        if (!targetId || !RANGES[targetId]) return;
+        state.smoothNeedle = true;
+        const curVal = getComputedValues().trueVal;
+        state.rangeId = targetId;
+        const nextCfg = RANGES[targetId];
+        state.deflection = clampDeflection(curVal / nextCfg.fullScale);
+        renderAll();
+        showToast(`已切换至 ${nextCfg.shortLabel} 档并保持当前实测值`);
+      });
+
+      // Interactive SVG Dial Dragging
+      const meterSvg = document.getElementById('meterSvg');
+      let isDraggingDial = false;
+
+      function updateDeflectionFromSvgPointer(evt) {
+        state.smoothNeedle = false;
+        const rect = meterSvg.getBoundingClientRect();
+        const scaleX = 520 / rect.width;
+        const scaleY = 310 / rect.height;
+        const x = (evt.clientX - rect.left) * scaleX;
+        const y = (evt.clientY - rect.top) * scaleY;
+        const dx = x - CX;
+        const dy = CY - y;
+        if (dy < 5) return;
+        let deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+        deg = Math.max(MIN_ANG, Math.min(MAX_ANG, deg));
+        const rawDefl = (deg - MIN_ANG) / (MAX_ANG - MIN_ANG);
+        state.deflection = clampDeflection(rawDefl);
+        renderAll();
+      }
+
+      meterSvg.addEventListener('pointerdown', (e) => {
+        isDraggingDial = true;
+        meterSvg.setPointerCapture(e.pointerId);
+        updateDeflectionFromSvgPointer(e);
+      });
+      meterSvg.addEventListener('pointermove', (e) => { if (isDraggingDial) updateDeflectionFromSvgPointer(e); });
+      meterSvg.addEventListener('pointerup', (e) => {
+        isDraggingDial = false;
+        if (meterSvg.hasPointerCapture(e.pointerId)) meterSvg.releasePointerCapture(e.pointerId);
+      });
+      meterSvg.addEventListener('pointercancel', () => { isDraggingDial = false; });
+
+      // Bidirectional Numeric Inputs
+      document.getElementById('inputTotalTicks').addEventListener('input', (e) => {
+        state.smoothNeedle = true;
+        const cfg = RANGES[state.rangeId];
+        const val = parseFloat(e.target.value);
+        if (Number.isNaN(val)) return;
+        state.deflection = Math.max(0, Math.min(1, val / cfg.totalDivs));
+        renderAll(true);
+        const v = getComputedValues();
+        document.getElementById('inputDialRaw').value = Number(v.dialRaw.toFixed(cfg.rawDecimals + 1));
+        document.getElementById('inputTrueVal').value = Number(v.trueVal.toFixed(cfg.decimals));
+      });
+
+      document.getElementById('inputDialRaw').addEventListener('input', (e) => {
+        state.smoothNeedle = true;
+        const cfg = RANGES[state.rangeId];
+        const val = parseFloat(e.target.value);
+        if (Number.isNaN(val)) return;
+        state.deflection = Math.max(0, Math.min(1, val / cfg.dialMax));
+        renderAll(true);
+        const v = getComputedValues();
+        document.getElementById('inputTotalTicks').value = Number(v.totalTicks.toFixed(2));
+        document.getElementById('inputTrueVal').value = Number(v.trueVal.toFixed(cfg.decimals));
+      });
+
+      document.getElementById('inputTrueVal').addEventListener('input', (e) => {
+        state.smoothNeedle = true;
+        const cfg = RANGES[state.rangeId];
+        const val = parseFloat(e.target.value);
+        if (Number.isNaN(val)) return;
+        state.deflection = Math.max(0, Math.min(1, val / cfg.fullScale));
+        renderAll(true);
+        const v = getComputedValues();
+        document.getElementById('inputTotalTicks').value = Number(v.totalTicks.toFixed(2));
+        document.getElementById('inputDialRaw').value = Number(v.dialRaw.toFixed(cfg.rawDecimals + 1));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          state.smoothNeedle = true;
+          const cfg = RANGES[state.rangeId];
+          const step = e.shiftKey ? 1 : 0.5;
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const nextTicks = Math.max(0, Math.min(cfg.totalDivs, state.deflection * cfg.totalDivs + dir * step));
+          state.deflection = nextTicks / cfg.totalDivs;
+          renderAll();
+        }
+      });
+
+      document.getElementById('btnCopyReading').addEventListener('click', () => {
+        const v = getComputedValues();
+        const cfg = v.cfg;
+        let text = `${formatClean(v.trueVal, cfg.decimals)} ${cfg.unit}`;
+        if (cfg.isMiu) text += ` (${formatClean(v.peakVal, cfg.decimals)} MIU PEAK, ${cfg.shortLabel}, ${state.response})`;
+        else text += ` (${cfg.shortLabel})`;
+        copyText(text, `已复制：${text}`);
+      });
+
+      const cheatPanel = document.getElementById('cheatSheetPanel');
+      const guidePanel = document.getElementById('manualGuidePanel');
+      const btnCheat = document.getElementById('btnToggleCheatSheet');
+      const btnGuide = document.getElementById('btnToggleManualGuide');
+
+      btnCheat.addEventListener('click', () => {
+        const isHidden = cheatPanel.classList.toggle('hidden');
+        btnCheat.classList.toggle('btn-ghost-active', !isHidden);
+      });
+      document.getElementById('btnCloseCheatSheet').addEventListener('click', () => {
+        cheatPanel.classList.add('hidden');
+        btnCheat.classList.remove('btn-ghost-active');
+      });
+      btnGuide.addEventListener('click', () => {
+        const isHidden = guidePanel.classList.toggle('hidden');
+        btnGuide.classList.toggle('btn-ghost-active', !isHidden);
+      });
+      document.getElementById('btnCloseManualGuide').addEventListener('click', () => {
+        guidePanel.classList.add('hidden');
+        btnGuide.classList.remove('btn-ghost-active');
+      });
+
+      document.querySelectorAll('.preset-tag').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('inputNote');
+          const tag = btn.dataset.preset;
+          if (!input.value.trim()) input.value = tag;
+          else if (!input.value.includes(tag)) input.value = `${input.value.trim()} / ${tag}`;
+          input.focus();
+        });
+      });
+
+      function addCurrentLog() {
+        const v = getComputedValues();
+        const cfg = v.cfg;
+        const comp = evaluateCompliance(v);
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 8);
+        const noteInput = document.getElementById('inputNote');
+        const statusStr = comp.mode === 'active' ? (comp.pass ? 'PASS' : 'FAIL') : 'INFO';
+
+        let entry;
+        if (state.activeTab === 'output' && cfg.hasOutput) {
+          const outRes = getOutputComputed();
+          entry = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            time: timeStr,
+            rangeId: cfg.id,
+            deflection: state.deflection,
+            rangeLabel: cfg.shortLabel,
+            response: cfg.isMiu ? state.response : '',
+            ticksDesc: `OUTPUT ${state.outVolt}${state.outUnit} (${state.outType})`,
+            rmsText: state.outType === 'RMS' ? `${formatClean(outRes.convertedVal, cfg.decimals)} ${outRes.unitLabel}` : '—',
+            peakText: state.outType === 'PEAK' ? `${formatClean(outRes.convertedVal, cfg.decimals)} ${outRes.unitLabel}` : '—',
+            status: 'INFO',
+            note: noteInput.value.trim()
+          };
+        } else {
+          const srcPrefix = (state.leftMode === 'photo' && photoState.hasImage) ? '📷 ' : '';
+          entry = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            time: timeStr,
+            rangeId: cfg.id,
+            deflection: state.deflection,
+            rangeLabel: cfg.shortLabel,
+            response: cfg.isMiu ? state.response : '',
+            ticksDesc: `${srcPrefix}${Number(v.totalTicks.toFixed(2))}/${cfg.totalDivs}格 (${v.majorVal}+${Number(v.subTicks.toFixed(2))})`,
+            rmsText: `${formatClean(v.trueVal, cfg.decimals)} ${cfg.unit}`,
+            peakText: cfg.isMiu ? `${formatClean(v.peakVal, cfg.decimals)} MIU PEAK` : '—',
+            status: statusStr,
+            note: noteInput.value.trim()
+          };
+        }
+
+        state.logs.unshift(entry);
+        saveLogs();
+        renderLogs();
+        noteInput.value = '';
+        showToast(`已记录：${entry.rmsText !== '—' ? entry.rmsText : entry.peakText}`);
+      }
+
+      document.getElementById('btnAddLog').addEventListener('click', addCurrentLog);
+      document.getElementById('inputNote').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addCurrentLog();
+      });
+
+      document.getElementById('logTableBody').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          state.logs = state.logs.filter((item) => item.id !== delBtn.dataset.delId);
+          saveLogs();
+          renderLogs();
+          return;
+        }
+        const restoreBtn = e.target.closest('[data-restore-id]');
+        if (restoreBtn) {
+          const item = state.logs.find((l) => l.id === restoreBtn.dataset.restoreId);
+          if (item && item.rangeId && RANGES[item.rangeId]) {
+            state.smoothNeedle = true;
+            state.rangeId = item.rangeId;
+            if (item.response) state.response = item.response;
+            if (typeof item.deflection === 'number') state.deflection = item.deflection;
+            state.leftMode = 'dial';
+            renderAll();
+            showToast(`已回填 ${item.rangeLabel} 读数到模拟表盘`);
+          }
+        }
+      });
+
+      document.getElementById('btnCopyTable').addEventListener('click', () => {
+        if (state.logs.length === 0) { showToast('当前没有可复制的记录', 'warn'); return; }
+        const headers = ['序号', '时间', '档位', '响应网络', '格数/来源', '实际读数(RMS)', '峰值(PEAK)', '判定', '备注'];
+        const rows = state.logs.map((item, i) => [
+          state.logs.length - i, item.time, item.rangeLabel, item.response || '-',
+          item.ticksDesc, item.rmsText, item.peakText, item.status || '-', item.note || ''
+        ].join('\t'));
+        copyText([headers.join('\t'), ...rows].join('\n'), '已复制表格，可直接粘贴到 Excel！');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        if (state.logs.length === 0) { showToast('当前没有可导出的记录', 'warn'); return; }
+        const headers = ['序号', '时间', '被测设备', '档位', '响应网络', '格数/来源', '实际读数(RMS)', '峰值(PEAK)', '判定', '备注'];
+        const csvEscape = (val) => `"${String(val).replace(/"/g, '""')}"`;
+        const dut = state.dutName || '未命名设备';
+        const rows = state.logs.map((item, i) => [
+          state.logs.length - i, item.time, dut, item.rangeLabel, item.response || '-',
+          item.ticksDesc, item.rmsText, item.peakText, item.status || '-', item.note || ''
+        ].map(csvEscape).join(','));
+        const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Simpson228_测试台账_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('CSV 测试台账已导出');
+      });
+
+      document.getElementById('btnPrintReport').addEventListener('click', () => {
+        if (state.logs.length === 0) {
+          showToast('请先记录至少一条读数再打印报告', 'warn');
+          return;
+        }
+        document.getElementById('printDutLabel').textContent = state.dutName || '未指定（通用测试）';
+        const presetLabel = state.limitPreset === 'custom'
+          ? `自定义 ≤${state.customLimit}`
+          : (state.limitPreset === 'off' ? '未启用' : (LIMIT_PRESETS[state.limitPreset] || LIMIT_PRESETS.ansi_05).label);
+        document.getElementById('printLimitLabel').textContent = presetLabel;
+        document.getElementById('printTimeLabel').textContent = new Date().toLocaleString('zh-CN');
+        window.print();
+      });
+
+      const clearBtn = document.getElementById('btnClearLogs');
+      let clearTimer = null;
+      clearBtn.addEventListener('click', () => {
+        if (state.logs.length === 0) { showToast('记录已为空', 'warn'); return; }
+        if (!state.clearConfirmPending) {
+          state.clearConfirmPending = true;
+          clearBtn.textContent = '再次点击确认清空';
+          clearBtn.className = 'btn-danger-solid';
+          clearTimer = setTimeout(() => {
+            state.clearConfirmPending = false;
+            clearBtn.textContent = '清空';
+            clearBtn.className = 'btn-danger-outline';
+          }, 3000);
+        } else {
+          clearTimeout(clearTimer);
+          state.clearConfirmPending = false;
+          clearBtn.textContent = '清空';
+          clearBtn.className = 'btn-danger-outline';
+          state.logs = [];
+          saveLogs();
+          renderLogs();
+          showToast('已清空所有记录');
+        }
+      });
+
+      // Init
+      loadPersistentData();
+      document.getElementById('inputDutName').value = state.dutName;
+      document.getElementById('selectLimitPreset').value = state.limitPreset;
+      document.getElementById('inputCustomLimit').value = state.customLimit;
+      renderAll();
+
+      // Register Offline PWA Service Worker when served over HTTP/HTTPS
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "name": "Simpson 228 漏电流表智能读数器",
   "short_name": "Simpson 228",
-  "description": "严格依据 Simpson Model 228 官方说明书 (06-115537 Ed.8) 的智能拍照寻针读数、量程换算、OUTPUT 端口计算与安规测试台账工具。",
+  "description": "严格依据 Simpson Model 228 官方说明书 (06-115537 Ed.8) 的智能拍照寻针读数、量程换算与 OUTPUT 端口计算工具。",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b1120",

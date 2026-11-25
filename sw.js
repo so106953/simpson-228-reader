@@ -1,4 +1,4 @@
-const CACHE_NAME = 'simpson-228-reader-v2.0';
+const CACHE_NAME = 'simpson-228-reader-v2.3';
 const CORE_ASSETS = [
   './',
   './index.html',

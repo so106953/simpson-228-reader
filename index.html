@@ -1212,80 +1212,6 @@
       font-size: 12px;
     }
 
-    /* ================= Quick Record Bar ================= */
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .preset-tag {
-      border: 1px solid #e2e8f0;
-      background: #f1f5f9;
-      color: #334155;
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 500;
-    }
-
-    .preset-tag:hover {
-      background: #e2e8f0;
-    }
-
-    .btn-primary {
-      border: none;
-      background: var(--accent-blue);
-      color: #ffffff;
-      padding: 9px 16px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-blue-hover);
-    }
-
-    .btn-danger-outline {
-      border: 1px solid #fecdd3;
-      background: #ffffff;
-      color: #e11d48;
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .btn-danger-outline:hover {
-      background: #fff1f2;
-    }
-
-    .btn-danger-solid {
-      border: 1px solid #e11d48;
-      background: #e11d48;
-      color: #ffffff;
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .status-chip {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .status-chip.pass { background: #d1fae5; color: #065f46; }
-    .status-chip.fail { background: #ffe4e6; color: #9f1239; }
-    .status-chip.neutral { background: #f1f5f9; color: #475569; }
-
     /* ================= Toast ================= */
     .toast-container {
       position: fixed;
@@ -1317,43 +1243,6 @@
     @keyframes toastSlide {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= Print / PDF Report ================= */
-    .print-only-header {
-      display: none;
-    }
-
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-      .app-header,
-      .no-print,
-      #cheatSheetPanel,
-      #manualGuidePanel,
-      .workbench-grid,
-      .toast-container {
-        display: none !important;
-      }
-      .main-wrap {
-        max-width: 100%;
-        padding: 0;
-      }
-      .card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-      .print-only-header {
-        display: block !important;
-        margin-bottom: 14px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #0f172a;
-      }
-      .print-hide-col {
-        display: none !important;
-      }
     }
 
     /* ================= Responsive ================= */
@@ -1622,11 +1511,12 @@
               <div class="toolbar-group">
                 <button id="btnOpenCamera" type="button" class="btn-dark btn-dark-primary">📷 拍照识别</button>
                 <button id="btnOpenUpload" type="button" class="btn-dark">🖼️ 上传照片</button>
-                <button id="btnLoadDemoPhoto" type="button" class="btn-dark btn-dark-amber" title="生成含轻微透视与调零螺丝轴心的高清仿真表盘测试图">🧪 仿真测试图</button>
+                <button id="btnLoadDemoPhoto" type="button" class="btn-dark btn-dark-amber" title="生成标准水平表盘及调零螺丝轴心的高清仿真测试图">🧪 仿真测试图</button>
                 <button id="btnAutoDetect" type="button" class="btn-dark btn-dark-emerald hidden">✨ 重新寻针</button>
               </div>
               <div class="toolbar-group">
                 <button id="btnToggleContrast" type="button" class="btn-dark hidden" title="暗光/反光照片对比度增强">🔆 增强</button>
+                <button id="btnAutoLevel" type="button" class="btn-dark hidden" title="自动检测歪斜表盘边缘并水平扶正">📐 自动扶正</button>
                 <button id="btnResetAnchors" type="button" class="btn-dark hidden">重置锚点</button>
                 <button id="btnRotatePhoto" type="button" class="btn-dark hidden" title="顺时针旋转90°">↻ 旋转</button>
               </div>
@@ -1953,85 +1843,8 @@
           </div>
         </section>
 
-        <!-- Step 3: Quick Record Bar -->
-        <section class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="section-title-xs">③ 记录到测试台账</span>
-            <span id="logCountBadge" class="font-mono-num" style="font-size:12px;color:var(--ink-muted);">已记录 0 条</span>
-          </div>
-
-          <div>
-            <label for="inputDutName" class="field-label">被测设备型号 / 编号 (DUT，打印报告自动带出)</label>
-            <input id="inputDutName" type="text" placeholder="例：医用监护仪 SN-20261124 / 电源适配器" class="field-input" />
-          </div>
-
-          <div class="tag-row">
-            <button type="button" data-preset="正常条件 (NC)" class="preset-tag">正常条件 (NC)</button>
-            <button type="button" data-preset="单一故障 (SFC)" class="preset-tag">单一故障 (SFC)</button>
-            <button type="button" data-preset="极性正 (N)" class="preset-tag">极性正</button>
-            <button type="button" data-preset="极性反 (R)" class="preset-tag">极性反</button>
-            <button type="button" data-preset="断开地线" class="preset-tag">断开地线</button>
-          </div>
-
-          <div style="display:flex;gap:8px;">
-            <input id="inputNote" type="text" placeholder="测点备注（如：外壳对地 / NC / 极性反）" class="field-input" style="flex:1;min-width:0;" />
-            <button id="btnAddLog" type="button" class="btn-primary">记录读数</button>
-          </div>
-        </section>
-
       </div>
     </div>
-
-    <!-- Bottom Section: Recorded Measurement Log -->
-    <section class="card" style="overflow:hidden;">
-      <!-- Print-Only Header -->
-      <div class="print-only-header">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
-          <div>
-            <h2 style="margin:0;font-size:18px;">Simpson Model 228 漏电流测试记录报告</h2>
-            <div style="font-size:12px;color:#475569;margin-top:4px;">
-              被测设备 (DUT)：<span id="printDutLabel">—</span> ｜ 判定标准：<span id="printLimitLabel">—</span>
-            </div>
-          </div>
-          <div style="font-size:12px;color:#475569;text-align:right;">
-            打印时间：<span id="printTimeLabel">—</span><br />
-            依据标准：Simpson 228 Manual (06-115537 Ed.8)
-          </div>
-        </div>
-      </div>
-
-      <div class="section-head no-print">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:13.5px;">本次测试读数台账</strong>
-          <span style="font-size:12px;color:var(--ink-muted);">自动保存本机 · 支持回填、Excel 粘贴、CSV 与 PDF 打印报告</span>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
-          <button id="btnCopyTable" type="button" class="btn-ghost">复制表格 (Excel)</button>
-          <button id="btnExportCsv" type="button" class="btn-ghost">导出 CSV</button>
-          <button id="btnPrintReport" type="button" class="btn-ghost btn-ghost-blue">🖨️ 打印 / PDF 报告</button>
-          <button id="btnClearLogs" type="button" class="btn-danger-outline">清空</button>
-        </div>
-      </div>
-
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th style="width:48px;">#</th>
-              <th>时间</th>
-              <th>档位 / 网络</th>
-              <th>格数 / 来源</th>
-              <th>实际读数 (RMS)</th>
-              <th>峰值 (PEAK)</th>
-              <th>判定</th>
-              <th>备注</th>
-              <th class="print-hide-col" style="text-align:right;width:104px;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="logTableBody"></tbody>
-        </table>
-      </div>
-    </section>
 
   </main>
 
@@ -2219,7 +2032,6 @@
       // =========================================================================
       // 2. Application State & Persistence
       // =========================================================================
-      const STORAGE_KEY = 'simpson228_reader_logs_v2';
       const PREF_KEY = 'simpson228_reader_prefs_v2';
 
       const state = {
@@ -2235,11 +2047,8 @@
         outType: 'PEAK',
         limitPreset: 'ansi_05',
         customLimit: 0.5,
-        dutName: '',
         overloadBase: null, // { rangeId, shortLabel, val, unit }
-        clearConfirmPending: false,
-        smoothNeedle: false,
-        logs: []
+        smoothNeedle: false
       };
 
       const photoState = {
@@ -2252,6 +2061,9 @@
         width: 0,
         height: 0,
         rotation: 0,
+        fineTiltDeg: 0,
+        lastDetectedTiltDeg: 0,
+        isManualNeedle: false,
         zeroPt: { x: 0, y: 0 },
         midPt: { x: 0, y: 0 },
         fullPt: { x: 0, y: 0 },
@@ -2272,31 +2084,18 @@
 
       function loadPersistentData() {
         try {
-          const rawLogs = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('simpson228_reader_logs_v1');
-          if (rawLogs) {
-            const parsed = JSON.parse(rawLogs);
-            if (Array.isArray(parsed)) state.logs = parsed;
-          }
           const rawPrefs = localStorage.getItem(PREF_KEY);
           if (rawPrefs) {
             const p = JSON.parse(rawPrefs);
-            if (p.dutName) state.dutName = p.dutName;
             if (p.limitPreset) state.limitPreset = p.limitPreset;
             if (typeof p.customLimit === 'number' && Number.isFinite(p.customLimit)) state.customLimit = p.customLimit;
           }
         } catch (e) {}
       }
 
-      function saveLogs() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.logs));
-        } catch (e) {}
-      }
-
       function savePrefs() {
         try {
           localStorage.setItem(PREF_KEY, JSON.stringify({
-            dutName: state.dutName,
             limitPreset: state.limitPreset,
             customLimit: state.customLimit
           }));
@@ -2418,7 +2217,9 @@
           img.onload = () => {
             photoState.imgElement = img;
             photoState.rotation = 0;
+            photoState.fineTiltDeg = 0;
             photoState.demoTruth = null;
+            photoState.isManualNeedle = false;
             photoState.manualPivot = true;
             document.getElementById('chkManualPivot').checked = true;
             photoState.hasImage = true;
@@ -2436,10 +2237,10 @@
       // Built-in Synthetic Meter Photo Generator for Instant Testing & Precision QA
       function loadSyntheticDemoPhoto() {
         const scenarios = [
-          { rangeId: 'miu_03', ticks: 24.5, tiltDeg: -2.2, perspSkew: 0.032, desc: '.3 MIU 档 · 24.5格 (含 2.2° 倾斜透视)' },
-          { rangeId: 'miu_03', ticks: 42.3, tiltDeg: 1.8,  perspSkew: -0.025, desc: '.3 MIU 档 · 42.3格 (含斜拍透视)' },
-          { rangeId: 'miu_1',  ticks: 3.4,  tiltDeg: -1.5, perspSkew: 0.02, desc: '1 MIU 档 · 3.4格 (接近零点微偏检验)' },
-          { rangeId: 'burn_100', ticks: 36.8, tiltDeg: 2.0, perspSkew: -0.028, desc: 'BURN 100mA 档 · 36.8格' }
+          { rangeId: 'miu_03', ticks: 24.5, tiltDeg: 0, perspSkew: 0, desc: '.3 MIU 档 · 24.5格 (标准仿真测试图)' },
+          { rangeId: 'miu_03', ticks: 42.3, tiltDeg: 0, perspSkew: 0, desc: '.3 MIU 档 · 42.3格 (标准仿真测试图)' },
+          { rangeId: 'miu_1',  ticks: 3.4,  tiltDeg: 0, perspSkew: 0, desc: '1 MIU 档 · 3.4格 (接近零点仿真测试)' },
+          { rangeId: 'burn_100', ticks: 36.8, tiltDeg: 0, perspSkew: 0, desc: 'BURN 100mA 档 · 36.8格 (标准仿真测试图)' }
         ];
         const sc = scenarios[photoState.demoIndex % scenarios.length];
         photoState.demoIndex++;
@@ -2574,6 +2375,8 @@
           document.getElementById('chkSnapHalf').checked = false;
           photoState.imgElement = img;
           photoState.rotation = 0;
+          photoState.fineTiltDeg = 0;
+          photoState.isManualNeedle = false;
           photoState.manualPivot = true;
           document.getElementById('chkManualPivot').checked = true;
           photoState.hasImage = true;
@@ -2606,9 +2409,10 @@
 
         const ctx = photoState.offscreen.getContext('2d', { willReadFrequently: true });
         ctx.save();
-        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#14171d';
+        ctx.fillRect(0, 0, w, h);
         ctx.translate(w / 2, h / 2);
-        ctx.rotate((rot * Math.PI) / 180);
+        ctx.rotate(((rot + (photoState.fineTiltDeg || 0)) * Math.PI) / 180);
         const drawW = swap ? h : w;
         const drawH = swap ? w : h;
         ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
@@ -2786,6 +2590,7 @@
             tiltRad = Math.max(-0.22, Math.min(0.22, Math.atan(slope)));
           }
         }
+        photoState.lastDetectedTiltDeg = (tiltRad * 180) / Math.PI;
 
         const cosT = Math.cos(tiltRad);
         const sinT = Math.sin(tiltRad);
@@ -3034,6 +2839,7 @@
 
         const bestAng = startA + (refinedIdx / steps) * (endA - startA);
         photoState.confidence = Math.round(Math.min(100, continuities[bestIdx] * 115));
+        photoState.isManualNeedle = false;
 
         const rawDefl = angleToDeflection(bestAng, geom);
         state.deflection = clampDeflection(rawDefl, true);
@@ -3244,7 +3050,11 @@
           `${pivotModeText} ｜ ${rInfo} ｜ 左 ${degL}° / 右 ${degR}° ｜ 偏转 ${(state.deflection * 100).toFixed(2)}%`;
 
         const badge = document.getElementById('cvStatusBadge');
-        if (photoState.demoTruth && photoState.demoTruth.rangeId === state.rangeId) {
+        if (photoState.isManualNeedle) {
+          const manualTicks = state.deflection * cfg.totalDivs;
+          badge.className = 'cv-status-pill';
+          badge.textContent = `✋ 手动微调指针：${manualTicks.toFixed(2)} / ${cfg.totalDivs} 格`;
+        } else if (photoState.demoTruth && photoState.demoTruth.rangeId === state.rangeId) {
           const detectedTicks = state.deflection * cfg.totalDivs;
           const errTicks = Math.abs(detectedTicks - photoState.demoTruth.ticks);
           badge.className = 'cv-status-pill';
@@ -3630,6 +3440,7 @@
         document.getElementById('photoCanvasWrap').classList.toggle('hidden', !photoState.hasImage);
         document.getElementById('btnAutoDetect').classList.toggle('hidden', !photoState.hasImage);
         document.getElementById('btnToggleContrast').classList.toggle('hidden', !photoState.hasImage);
+        document.getElementById('btnAutoLevel').classList.toggle('hidden', !photoState.hasImage);
         document.getElementById('btnResetAnchors').classList.toggle('hidden', !photoState.hasImage);
         document.getElementById('btnRotatePhoto').classList.toggle('hidden', !photoState.hasImage);
 
@@ -3827,8 +3638,6 @@
 
         // Overload Cross-Check Tab
         renderOverloadPanel(v);
-
-        renderLogs();
       }
 
       function renderOverloadPanel(v) {
@@ -3880,54 +3689,6 @@
           verdictEl.style.color = '#9f1239';
           verdictEl.textContent = `⚠️ 疑似放大器过载：两档偏差达 ${diffPct.toFixed(1)}%！请舍弃低档读数，改用高档位 (${v.cfg.shortLabel}) 重新测试。`;
         }
-      }
-
-      function renderLogs() {
-        const tbody = document.getElementById('logTableBody');
-        document.getElementById('logCountBadge').textContent = `已记录 ${state.logs.length} 条`;
-
-        if (state.logs.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="9" style="padding:28px 16px;text-align:center;color:var(--ink-muted);font-size:12.5px;">
-                暂无测试台账记录。完成拍照识别或模拟表盘读数后，点击「记录读数」即可持久化保存。
-              </td>
-            </tr>
-          `;
-          return;
-        }
-
-        tbody.innerHTML = state.logs.map((item, idx) => {
-          const stClass = item.status === 'PASS' ? 'pass' : (item.status === 'FAIL' ? 'fail' : 'neutral');
-          const stText = item.status === 'PASS' ? '合格' : (item.status === 'FAIL' ? '超限' : '—');
-          return `
-            <tr>
-              <td class="font-mono-num" style="color:var(--ink-muted);">${state.logs.length - idx}</td>
-              <td class="font-mono-num" style="color:var(--ink-secondary);white-space:nowrap;">${escapeHtml(item.time)}</td>
-              <td style="white-space:nowrap;">
-                <strong>${escapeHtml(item.rangeLabel)}</strong>
-                ${item.response ? `<span style="margin-left:4px;padding:2px 6px;border-radius:4px;background:#eef2f7;font-size:11px;font-family:var(--font-mono);">${escapeHtml(item.response)}</span>` : ''}
-              </td>
-              <td class="font-mono-num" style="color:var(--ink-secondary);white-space:nowrap;">${escapeHtml(item.ticksDesc)}</td>
-              <td class="font-mono-num" style="font-weight:700;color:var(--accent-emerald-deep);white-space:nowrap;">${escapeHtml(item.rmsText)}</td>
-              <td class="font-mono-num" style="font-weight:600;color:var(--accent-rose-deep);white-space:nowrap;">${escapeHtml(item.peakText)}</td>
-              <td><span class="status-chip ${stClass}">${stText}</span></td>
-              <td>${escapeHtml(item.note || '—')}</td>
-              <td class="print-hide-col" style="text-align:right;white-space:nowrap;">
-                ${item.rangeId ? `<button type="button" data-restore-id="${escapeHtml(item.id)}" style="border:none;background:transparent;color:var(--accent-blue);font-size:12px;font-weight:600;margin-right:6px;">回填</button>` : ''}
-                <button type="button" data-del-id="${escapeHtml(item.id)}" style="border:none;background:transparent;color:var(--ink-muted);font-size:12px;font-weight:600;">删除</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
       }
 
       // =========================================================================
@@ -4014,6 +3775,14 @@
         if (candidates[0].d <= hitR) {
           photoState.dragTarget = candidates[0].key;
         } else {
+          // Guard against accidental clicks on bezel border, dark bottom plate, or blank margins
+          const dist = Math.hypot(pt.x - geom.px, pt.y - geom.py);
+          const ang = Math.atan2(pt.y - geom.py, pt.x - geom.px);
+          const rawDefl = angleToDeflection(ang, geom);
+          const rLocal = radiusAtDeflection(rawDefl, geom);
+          if (dist < rLocal * 0.32 || dist > rLocal * 1.15 || rawDefl < -0.06 || rawDefl > 1.06) {
+            return;
+          }
           photoState.dragTarget = 'needle';
           updateNeedleFromPhotoPoint(pt);
         }
@@ -4027,6 +3796,7 @@
         const ang = Math.atan2(pt.y - geom.py, pt.x - geom.px);
         const rawDefl = angleToDeflection(ang, geom);
         state.deflection = clampDeflection(rawDefl, !state.snapHalf);
+        photoState.isManualNeedle = true;
         photoState.confidence = 100;
       }
 
@@ -4134,9 +3904,24 @@
         showToast('已重置 轴(螺丝中心) / 0 / 满 锚点');
       });
 
+      document.getElementById('btnAutoLevel').addEventListener('click', () => {
+        if (!photoState.hasImage) return;
+        estimateMeterFaceAnchors();
+        const deltaDeg = photoState.lastDetectedTiltDeg || 0;
+        if (Math.abs(deltaDeg) < 0.15) {
+          showToast('当前表头已处于水平端正状态');
+          return;
+        }
+        photoState.fineTiltDeg = (photoState.fineTiltDeg || 0) - deltaDeg;
+        preparePhotoBuffer(true);
+        renderAll();
+        showToast(`已自动扶正表头（修正 ${Math.abs(deltaDeg).toFixed(1)}°）`);
+      });
+
       document.getElementById('btnRotatePhoto').addEventListener('click', () => {
         if (!photoState.hasImage) return;
         photoState.rotation = (photoState.rotation + 90) % 360;
+        photoState.fineTiltDeg = 0;
         preparePhotoBuffer(true);
         renderAll();
       });
@@ -4204,11 +3989,6 @@
         state.customLimit = Number.isNaN(v) ? 0.5 : Math.max(0, v);
         savePrefs();
         renderAll();
-      });
-
-      document.getElementById('inputDutName').addEventListener('input', (e) => {
-        state.dutName = e.target.value;
-        savePrefs();
       });
 
       document.getElementById('tabDialMode').addEventListener('click', () => { state.activeTab = 'dial'; renderAll(); });
@@ -4432,167 +4212,8 @@
         btnGuide.classList.remove('btn-ghost-active');
       });
 
-      document.querySelectorAll('.preset-tag').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const input = document.getElementById('inputNote');
-          const tag = btn.dataset.preset;
-          if (!input.value.trim()) input.value = tag;
-          else if (!input.value.includes(tag)) input.value = `${input.value.trim()} / ${tag}`;
-          input.focus();
-        });
-      });
-
-      function addCurrentLog() {
-        const v = getComputedValues();
-        const cfg = v.cfg;
-        const comp = evaluateCompliance(v);
-        const now = new Date();
-        const timeStr = now.toTimeString().slice(0, 8);
-        const noteInput = document.getElementById('inputNote');
-        const statusStr = comp.mode === 'active' ? (comp.pass ? 'PASS' : 'FAIL') : 'INFO';
-
-        let entry;
-        if (state.activeTab === 'output' && cfg.hasOutput) {
-          const outRes = getOutputComputed();
-          entry = {
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            time: timeStr,
-            rangeId: cfg.id,
-            deflection: state.deflection,
-            rangeLabel: cfg.shortLabel,
-            response: cfg.isMiu ? state.response : '',
-            ticksDesc: `OUTPUT ${state.outVolt}${state.outUnit} (${state.outType})`,
-            rmsText: state.outType === 'RMS' ? `${formatClean(outRes.convertedVal, cfg.decimals)} ${outRes.unitLabel}` : '—',
-            peakText: state.outType === 'PEAK' ? `${formatClean(outRes.convertedVal, cfg.decimals)} ${outRes.unitLabel}` : '—',
-            status: 'INFO',
-            note: noteInput.value.trim()
-          };
-        } else {
-          const srcPrefix = (state.leftMode === 'photo' && photoState.hasImage) ? '📷 ' : '';
-          entry = {
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            time: timeStr,
-            rangeId: cfg.id,
-            deflection: state.deflection,
-            rangeLabel: cfg.shortLabel,
-            response: cfg.isMiu ? state.response : '',
-            ticksDesc: `${srcPrefix}${Number(v.totalTicks.toFixed(2))}/${cfg.totalDivs}格 (${v.majorVal}+${Number(v.subTicks.toFixed(2))})`,
-            rmsText: `${formatClean(v.trueVal, cfg.decimals)} ${cfg.unit}`,
-            peakText: cfg.isMiu ? `${formatClean(v.peakVal, cfg.decimals)} MIU PEAK` : '—',
-            status: statusStr,
-            note: noteInput.value.trim()
-          };
-        }
-
-        state.logs.unshift(entry);
-        saveLogs();
-        renderLogs();
-        noteInput.value = '';
-        showToast(`已记录：${entry.rmsText !== '—' ? entry.rmsText : entry.peakText}`);
-      }
-
-      document.getElementById('btnAddLog').addEventListener('click', addCurrentLog);
-      document.getElementById('inputNote').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') addCurrentLog();
-      });
-
-      document.getElementById('logTableBody').addEventListener('click', (e) => {
-        const delBtn = e.target.closest('[data-del-id]');
-        if (delBtn) {
-          state.logs = state.logs.filter((item) => item.id !== delBtn.dataset.delId);
-          saveLogs();
-          renderLogs();
-          return;
-        }
-        const restoreBtn = e.target.closest('[data-restore-id]');
-        if (restoreBtn) {
-          const item = state.logs.find((l) => l.id === restoreBtn.dataset.restoreId);
-          if (item && item.rangeId && RANGES[item.rangeId]) {
-            state.smoothNeedle = true;
-            state.rangeId = item.rangeId;
-            if (item.response) state.response = item.response;
-            if (typeof item.deflection === 'number') state.deflection = item.deflection;
-            state.leftMode = 'dial';
-            renderAll();
-            showToast(`已回填 ${item.rangeLabel} 读数到模拟表盘`);
-          }
-        }
-      });
-
-      document.getElementById('btnCopyTable').addEventListener('click', () => {
-        if (state.logs.length === 0) { showToast('当前没有可复制的记录', 'warn'); return; }
-        const headers = ['序号', '时间', '档位', '响应网络', '格数/来源', '实际读数(RMS)', '峰值(PEAK)', '判定', '备注'];
-        const rows = state.logs.map((item, i) => [
-          state.logs.length - i, item.time, item.rangeLabel, item.response || '-',
-          item.ticksDesc, item.rmsText, item.peakText, item.status || '-', item.note || ''
-        ].join('\t'));
-        copyText([headers.join('\t'), ...rows].join('\n'), '已复制表格，可直接粘贴到 Excel！');
-      });
-
-      document.getElementById('btnExportCsv').addEventListener('click', () => {
-        if (state.logs.length === 0) { showToast('当前没有可导出的记录', 'warn'); return; }
-        const headers = ['序号', '时间', '被测设备', '档位', '响应网络', '格数/来源', '实际读数(RMS)', '峰值(PEAK)', '判定', '备注'];
-        const csvEscape = (val) => `"${String(val).replace(/"/g, '""')}"`;
-        const dut = state.dutName || '未命名设备';
-        const rows = state.logs.map((item, i) => [
-          state.logs.length - i, item.time, dut, item.rangeLabel, item.response || '-',
-          item.ticksDesc, item.rmsText, item.peakText, item.status || '-', item.note || ''
-        ].map(csvEscape).join(','));
-        const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Simpson228_测试台账_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('CSV 测试台账已导出');
-      });
-
-      document.getElementById('btnPrintReport').addEventListener('click', () => {
-        if (state.logs.length === 0) {
-          showToast('请先记录至少一条读数再打印报告', 'warn');
-          return;
-        }
-        document.getElementById('printDutLabel').textContent = state.dutName || '未指定（通用测试）';
-        const presetLabel = state.limitPreset === 'custom'
-          ? `自定义 ≤${state.customLimit}`
-          : (state.limitPreset === 'off' ? '未启用' : (LIMIT_PRESETS[state.limitPreset] || LIMIT_PRESETS.ansi_05).label);
-        document.getElementById('printLimitLabel').textContent = presetLabel;
-        document.getElementById('printTimeLabel').textContent = new Date().toLocaleString('zh-CN');
-        window.print();
-      });
-
-      const clearBtn = document.getElementById('btnClearLogs');
-      let clearTimer = null;
-      clearBtn.addEventListener('click', () => {
-        if (state.logs.length === 0) { showToast('记录已为空', 'warn'); return; }
-        if (!state.clearConfirmPending) {
-          state.clearConfirmPending = true;
-          clearBtn.textContent = '再次点击确认清空';
-          clearBtn.className = 'btn-danger-solid';
-          clearTimer = setTimeout(() => {
-            state.clearConfirmPending = false;
-            clearBtn.textContent = '清空';
-            clearBtn.className = 'btn-danger-outline';
-          }, 3000);
-        } else {
-          clearTimeout(clearTimer);
-          state.clearConfirmPending = false;
-          clearBtn.textContent = '清空';
-          clearBtn.className = 'btn-danger-outline';
-          state.logs = [];
-          saveLogs();
-          renderLogs();
-          showToast('已清空所有记录');
-        }
-      });
-
       // Init
       loadPersistentData();
-      document.getElementById('inputDutName').value = state.dutName;
       document.getElementById('selectLimitPreset').value = state.limitPreset;
       document.getElementById('inputCustomLimit').value = state.customLimit;
       renderAll();

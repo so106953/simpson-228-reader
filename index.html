@@ -1325,7 +1325,7 @@
               <th>每格实际值</th>
               <th>满量程 (RMS / PEAK)</th>
               <th>OUTPUT (1V RMS)</th>
-              <th>精度 (@60Hz)</th>
+              <th>精度 (@60Hz / 20Hz–200kHz)</th>
             </tr>
           </thead>
           <tbody class="font-mono-num">
@@ -1335,9 +1335,9 @@
               <td style="color:var(--accent-blue);font-weight:700;">× 0.1</td>
               <td>60 格</td>
               <td style="color:var(--accent-emerald-deep);font-weight:700;">0.005 MIU</td>
-              <td>0.300 / 0.424 MIU</td>
+              <td>0.300 / 0.42 MIU (满偏 0.424)</td>
               <td>0.3 MIU / V</td>
-              <td>REACT ±2% · LET GO ±2.5%</td>
+              <td>@60Hz ±2% ｜ 宽频 REACT ±2% / LET GO ±2.5%</td>
             </tr>
             <tr>
               <td style="font-family:var(--font-sans);font-weight:700;">SHOCK 1 MIU</td>
@@ -1345,9 +1345,9 @@
               <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
               <td>50 格</td>
               <td style="color:var(--accent-emerald-deep);font-weight:700;">0.020 MIU</td>
-              <td>1.000 / 1.414 MIU</td>
+              <td>1.000 / 1.4 MIU (满偏 1.414)</td>
               <td>1.0 MIU / V</td>
-              <td>REACT ±2% · LET GO ±2.5%</td>
+              <td>@60Hz ±2% ｜ 宽频 REACT ±2% / LET GO ±2.5%</td>
             </tr>
             <tr>
               <td style="font-family:var(--font-sans);font-weight:700;">SHOCK 3 MIU</td>
@@ -1355,9 +1355,9 @@
               <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
               <td>60 格</td>
               <td style="color:var(--accent-emerald-deep);font-weight:700;">0.050 MIU</td>
-              <td>3.000 / 4.243 MIU</td>
+              <td>3.000 / 4.2 MIU (满偏 4.243)</td>
               <td>3.0 MIU / V</td>
-              <td>REACT ±2% · LET GO ±2.5%</td>
+              <td>@60Hz ±2% ｜ 宽频 REACT ±2% / LET GO ±2.5%</td>
             </tr>
             <tr>
               <td style="font-family:var(--font-sans);font-weight:700;">SHOCK 10 MIU</td>
@@ -1365,9 +1365,9 @@
               <td style="color:var(--accent-blue);font-weight:700;">× 10</td>
               <td>50 格</td>
               <td style="color:var(--accent-emerald-deep);font-weight:700;">0.200 MIU</td>
-              <td>10.00 / 14.14 MIU</td>
+              <td>10.00 / 14 MIU (满偏 14.14)</td>
               <td>10.0 MIU / V</td>
-              <td>REACT ±2% · LET GO ±2.5%</td>
+              <td>@60Hz ±2% ｜ 宽频 REACT ±2% / LET GO ±2.5%</td>
             </tr>
             <tr>
               <td style="font-family:var(--font-sans);font-weight:700;">BURN HAZARD</td>
@@ -1377,7 +1377,7 @@
               <td style="color:var(--accent-emerald-deep);font-weight:700;">2.0 mA</td>
               <td>100.0 mA RMS</td>
               <td>100 mA / V</td>
-              <td>±2% FS (±2.0 mA)</td>
+              <td>@60Hz ±2% ｜ 宽频 ±2% (200kHz–1MHz ±5%)</td>
             </tr>
             <tr>
               <td style="font-family:var(--font-sans);font-weight:700;">VOLTS 300V</td>
@@ -1385,15 +1385,15 @@
               <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
               <td>60 格</td>
               <td style="color:var(--accent-emerald-deep);font-weight:700;">5.0 V</td>
-              <td>300.0 V RMS</td>
+              <td>300.0 V AC/DC</td>
               <td>—</td>
-              <td>±3% FS (±9.0 V)*</td>
+              <td>±3% FS @60Hz (+1%/100Hz)*</td>
             </tr>
           </tbody>
         </table>
       </div>
       <div style="padding: 9px 14px; background: #f8fafc; font-size: 11.5px; color: var(--ink-muted);">
-        * VOLTS 档 20Hz–1kHz 基准精度 ±3% FS @60Hz（每增加 100Hz 另加 ±1%）；电流档频响 20Hz–200kHz。
+        * VOLTS 档支持 AC/DC，20Hz–1kHz 基准精度 ±3% FS @60Hz（每增加 100Hz 另加 ±1%）；电流档 @60Hz 基准精度统一为 ±2% FS，20Hz–200kHz 宽频为 REACT ±2% / LET GO ±2.5% / BURN ±2%。
       </div>
     </section>
 
@@ -1687,6 +1687,7 @@
                   <div class="peak-mode-group">
                     <button type="button" data-peakmode="dial0707" class="peak-mode-btn active" title="表盘标注: 1 MIU PEAK = 0.707 MIU RMS">÷0.707</button>
                     <button type="button" data-peakmode="sqrt2" class="peak-mode-btn" title="精确正弦峰值因子 √2">×√2</button>
+                    <button type="button" data-peakmode="manual14" class="peak-mode-btn" title="说明书第 11 页近似系数: Peak = 1.4 × RMS">×1.4</button>
                   </div>
                 </div>
               </div>
@@ -1874,10 +1875,11 @@
           divsPerMajor: 10,
           decimals: 1,
           rawDecimals: 1,
-          accuracyReactPct: 3,
-          accuracyLetGoPct: 3,
-          impedanceReact: '电压输入档 (0–300V, DC–1kHz)',
-          impedanceLetGo: '电压输入档 (0–300V, DC–1kHz)',
+          accuracy60HzPct: 3,
+          freqRespReactPct: null,
+          freqRespLetGoPct: null,
+          impedanceReact: '电压输入档 (0–300V AC/DC, DC–1kHz)',
+          impedanceLetGo: '电压输入档 (0–300V AC/DC, DC–1kHz)',
           scaleKey: 'volts300',
           peakScaleKey: null,
           scaleName: '内弧下排 0–300',
@@ -1901,8 +1903,9 @@
           divsPerMajor: 10,
           decimals: 1,
           rawDecimals: 1,
-          accuracyReactPct: 2,
-          accuracyLetGoPct: 2,
+          accuracy60HzPct: 2,
+          freqRespReactPct: 2,
+          freqRespLetGoPct: 2,
           impedanceReact: 'BURN 网络 (1MΩ // 1pF)',
           impedanceLetGo: 'BURN 网络 (1MΩ // 1pF)',
           scaleKey: 'burn100',
@@ -1928,8 +1931,9 @@
           divsPerMajor: 10,
           decimals: 2,
           rawDecimals: 2,
-          accuracyReactPct: 2,
-          accuracyLetGoPct: 2.5,
+          accuracy60HzPct: 2,
+          freqRespReactPct: 2,
+          freqRespLetGoPct: 2.5,
           impedanceReact: 'REACT. (1MΩ // 10pF)',
           impedanceLetGo: 'LET GO (1MΩ // 62pF)',
           scaleKey: 'miu1',
@@ -1955,8 +1959,9 @@
           divsPerMajor: 10,
           decimals: 3,
           rawDecimals: 2,
-          accuracyReactPct: 2,
-          accuracyLetGoPct: 2.5,
+          accuracy60HzPct: 2,
+          freqRespReactPct: 2,
+          freqRespLetGoPct: 2.5,
           impedanceReact: 'REACT. (1MΩ // 10pF)',
           impedanceLetGo: 'LET GO (1MΩ // 62pF)',
           scaleKey: 'miu3',
@@ -1982,8 +1987,9 @@
           divsPerMajor: 10,
           decimals: 3,
           rawDecimals: 2,
-          accuracyReactPct: 2,
-          accuracyLetGoPct: 2.5,
+          accuracy60HzPct: 2,
+          freqRespReactPct: 2,
+          freqRespLetGoPct: 2.5,
           impedanceReact: 'REACT. (1MΩ // 10pF)',
           impedanceLetGo: 'LET GO (1MΩ // 62pF)',
           scaleKey: 'miu1',
@@ -2009,8 +2015,9 @@
           divsPerMajor: 10,
           decimals: 4,
           rawDecimals: 2,
-          accuracyReactPct: 2,
-          accuracyLetGoPct: 2.5,
+          accuracy60HzPct: 2,
+          freqRespReactPct: 2,
+          freqRespLetGoPct: 2.5,
           impedanceReact: 'REACT. (1MΩ // 10pF)',
           impedanceLetGo: 'LET GO (1MΩ // 62pF)',
           scaleKey: 'miu3',
@@ -3119,7 +3126,7 @@
 
         function drawScaleTrack(opts) {
           const group = el('g', {
-            opacity: opts.isActive ? '1' : '0.18',
+            opacity: opts.isActive ? '1' : '0.22',
             style: 'transition: opacity 0.18s ease;'
           });
           const dir = opts.side === 'up' ? 1 : -1;
@@ -3132,11 +3139,12 @@
             const len = isMajor ? 10 : isMed ? 7 : 4.5;
             const p1 = polar(opts.r, deg);
             const p2 = polar(opts.r + dir * len, deg);
+            const tickColor = opts.colorFor ? opts.colorFor(i) : opts.color;
 
             group.appendChild(el('line', {
               x1: p1.x.toFixed(2), y1: p1.y.toFixed(2),
               x2: p2.x.toFixed(2), y2: p2.y.toFixed(2),
-              stroke: opts.color,
+              stroke: tickColor,
               'stroke-width': isMajor ? (opts.isActive ? '1.9' : '1.2') : (isMed ? '1.15' : '0.8')
             }));
 
@@ -3146,7 +3154,7 @@
                 const lp = polar(opts.r + dir * (len + opts.labelOffset), deg);
                 group.appendChild(el('text', {
                   x: lp.x.toFixed(2), y: lp.y.toFixed(2),
-                  fill: opts.color,
+                  fill: tickColor,
                   'font-size': opts.isActive ? opts.fontSize + 1 : opts.fontSize,
                   'font-weight': opts.isActive ? '700' : '500',
                   'font-family': 'ui-monospace, monospace',
@@ -3160,16 +3168,29 @@
           g.appendChild(group);
         }
 
-        // Arc 1 (r = 226): BURN 0-100 (up) & MIU 0-3.0 (down)
+        // Arc 1 (r = 226): BURN 0-100 (up: 0-70mA green, 70-100mA red) & MIU 0-3.0 (down)
         const arc1Active = activeMain === 'burn100' || activeMain === 'miu3';
-        g.appendChild(el('path', {
-          d: arcPath(226, MIN_ANG, MAX_ANG),
-          fill: 'none', stroke: arc1Active ? '#0f172a' : '#94a3b8',
-          'stroke-width': arc1Active ? '1.8' : '1', opacity: arc1Active ? '1' : '0.28'
-        }));
+        if (activeMain === 'burn100') {
+          const splitDeg = fracToDeg(0.7);
+          g.appendChild(el('path', {
+            d: arcPath(226, MIN_ANG, splitDeg),
+            fill: 'none', stroke: '#15803d', 'stroke-width': '1.8', opacity: '1'
+          }));
+          g.appendChild(el('path', {
+            d: arcPath(226, splitDeg, MAX_ANG),
+            fill: 'none', stroke: '#dc2626', 'stroke-width': '1.8', opacity: '1'
+          }));
+        } else {
+          g.appendChild(el('path', {
+            d: arcPath(226, MIN_ANG, MAX_ANG),
+            fill: 'none', stroke: arc1Active ? '#0f172a' : '#94a3b8',
+            'stroke-width': arc1Active ? '1.8' : '1', opacity: arc1Active ? '1' : '0.28'
+          }));
+        }
 
         drawScaleTrack({
-          r: 226, side: 'up', color: activeMain === 'burn100' ? '#b45309' : '#1f2937',
+          r: 226, side: 'up', color: '#15803d',
+          colorFor: (i) => (i <= 35 ? '#15803d' : '#dc2626'),
           isActive: activeMain === 'burn100', totalTicks: 50,
           isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
           labelFor: (i) => String(i * 2), labelOffset: 10, fontSize: 10.5
@@ -3188,7 +3209,7 @@
           labelOffset: 10, fontSize: 10.5
         });
 
-        // Arc 2 (r = 168): MIU 0-1.0 (up) & PEAK 0-1.4 (down)
+        // Arc 2 (r = 168): MIU 0-1.0 (up) & PEAK 0-1.4 (down, 70 minor ticks = 0.02/div matching factory photo)
         const arc2Active = activeMain === 'miu1' || activePeak === 'peak14';
         g.appendChild(el('path', {
           d: arcPath(168, MIN_ANG, MAX_ANG),
@@ -3211,11 +3232,11 @@
 
         drawScaleTrack({
           r: 168, side: 'down', color: '#dc2626', isActive: activePeak === 'peak14',
-          totalTicks: 35, tickFrac: (i) => (i * 0.04) * 0.707,
-          isMajor: (i) => i % 5 === 0, isMed: () => false,
+          totalTicks: 70, tickFrac: (i) => (i * 0.02) * 0.707,
+          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
           labelFor: (i) => {
-            const v = i * 0.04;
-            if (v === 0) return '';
+            const v = i * 0.02;
+            if (i === 0) return '0';
             if (v < 1) return v.toFixed(1).replace(/^0/, '');
             return v.toFixed(1);
           },
@@ -3236,7 +3257,7 @@
           isMajor: (i) => i % 5 === 0, isMed: () => false,
           labelFor: (i) => {
             const v = i * 0.1;
-            if (v === 0) return '';
+            if (i === 0) return '0';
             if (v === 0.5) return '.5';
             return v.toFixed(1);
           },
@@ -3247,7 +3268,7 @@
           r: 116, side: 'down', color: activeMain === 'volts300' ? '#4338ca' : '#1f2937',
           isActive: activeMain === 'volts300', totalTicks: 60,
           isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
-          labelFor: (i) => (i === 0 ? '' : String(i * 5)),
+          labelFor: (i) => (i === 0 ? '0' : String(i * 5)),
           labelOffset: 9.5, fontSize: 9.5
         });
 
@@ -3298,9 +3319,10 @@
       // =========================================================================
       function getAccuracyInfo(cfg) {
         const isLetGo = cfg.isMiu && state.response === 'LET GO';
-        const pct = isLetGo ? cfg.accuracyLetGoPct : cfg.accuracyReactPct;
+        const pct60 = cfg.accuracy60HzPct;
+        const pctWide = isLetGo ? cfg.freqRespLetGoPct : cfg.freqRespReactPct;
         const imp = isLetGo ? cfg.impedanceLetGo : cfg.impedanceReact;
-        return { pct, imp };
+        return { pct60, pctWide, isLetGo, imp };
       }
 
       function getComputedValues() {
@@ -3309,10 +3331,11 @@
         const totalTicks = state.deflection * cfg.totalDivs;
         const dialRaw = state.deflection * cfg.dialMax;
         const trueVal = dialRaw * cfg.multiplier;
-        const peakFactor = state.peakMode === 'dial0707' ? (1 / 0.707) : Math.SQRT2;
+        const peakFactor = state.peakMode === 'dial0707' ? (1 / 0.707) : (state.peakMode === 'manual14' ? 1.4 : Math.SQRT2);
         const peakVal = cfg.isMiu ? trueVal * peakFactor : null;
         const valPerDiv = cfg.fullScale / cfg.totalDivs;
-        const tolVal = cfg.fullScale * (acc.pct / 100);
+        const tolVal60 = cfg.fullScale * (acc.pct60 / 100);
+        const tolValWide = acc.pctWide ? cfg.fullScale * (acc.pctWide / 100) : null;
 
         const majorIdx = Math.min(
           cfg.majors.length - 1,
@@ -3321,7 +3344,7 @@
         const majorVal = cfg.majors[majorIdx];
         const subTicks = Math.max(0, totalTicks - majorIdx * cfg.divsPerMajor);
 
-        return { cfg, acc, totalTicks, dialRaw, trueVal, peakVal, valPerDiv, tolVal, majorIdx, majorVal, subTicks };
+        return { cfg, acc, totalTicks, dialRaw, trueVal, peakVal, valPerDiv, tolVal60, tolValWide, majorIdx, majorVal, subTicks };
       }
 
       function evaluateCompliance(v) {
@@ -3425,8 +3448,11 @@
           btn.classList.toggle('active', btn.dataset.response === state.response);
         });
 
-        document.getElementById('networkSpecText').textContent =
-          `等效输入：${v.acc.imp} ｜ 精度 ±${v.acc.pct}% FS @60Hz`;
+        document.getElementById('networkSpecText').textContent = v.acc.isLetGo
+          ? `等效输入：${v.acc.imp} ｜ 精度 ±2% FS @60Hz（20Hz–200kHz: ±2.5% FS）`
+          : (cfg.id === 'volts_300'
+            ? `等效输入：${v.acc.imp} ｜ 精度 ±3% FS @60Hz (+1%/100Hz)`
+            : `等效输入：${v.acc.imp} ｜ 精度 ±2% FS @60Hz（20Hz–200kHz: ±2% FS）`);
         document.getElementById('rangeScaleQuickTip').textContent =
           `读取：${cfg.scaleName} × ${cfg.multiplier}`;
 
@@ -3511,9 +3537,13 @@
 
         document.getElementById('readoutScaleDesc').textContent =
           `${cfg.scaleName} × ${cfg.multiplier} ｜ 每格 ${Number(v.valPerDiv.toFixed(4))} ${cfg.shortUnit}`;
-        const tolStr = Number((v.tolVal + 1e-12).toFixed(Math.min(4, cfg.decimals))).toString();
-        document.getElementById('readoutTolerance').textContent =
-          `精度 ±${tolStr} (${v.acc.pct}% FS @60Hz)`;
+        const tol60Str = Number((v.tolVal60 + 1e-12).toFixed(Math.min(4, cfg.decimals))).toString();
+        const tolWideStr = v.tolValWide !== null
+          ? Number((v.tolValWide + 1e-12).toFixed(Math.min(4, cfg.decimals))).toString()
+          : '';
+        document.getElementById('readoutTolerance').textContent = v.acc.isLetGo
+          ? `精度 ±${tol60Str} (2% FS @60Hz) ｜ 宽频 ±${tolWideStr} (2.5% FS)`
+          : `精度 ±${tol60Str} (${v.acc.pct60}% FS @60Hz)`;
 
         const subFmt = Number(v.subTicks.toFixed(2));
         const totalFmt = Number(v.totalTicks.toFixed(2));

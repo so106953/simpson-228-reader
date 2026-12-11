@@ -1287,7 +1287,7 @@
         </div>
         <div>
           <h1 class="brand-title">Simpson 228 漏电流表智能读数器</h1>
-          <p class="brand-sub">高还原交互式模拟表盘直读 · 严格依据官方说明书 (06-115537 Ed.8)</p>
+          <p class="brand-sub">依据官方说明书 (06-115537) 与实物表盘</p>
         </div>
       </div>
       <div class="header-actions">
@@ -1309,7 +1309,7 @@
         <div>
           <strong style="font-size: 13.5px;">官方说明书 Table 2：量程、刻度、倍率、精度与分度值核对表</strong>
           <div style="font-size: 11.5px; color: var(--ink-muted); margin-top: 2px;">
-            来源：Simpson Model 228 Instruction Manual (Part No. 06-115537 Ed.8) 第 9、11、12 页
+            来源：Simpson Model 228 Instruction Manual (Part No. 06-115537) 第 9、11、12 页
           </div>
         </div>
         <button id="btnCloseCheatSheet" type="button" class="btn-ghost">收起</button>
@@ -1383,8 +1383,8 @@
               <td style="font-family:var(--font-sans);font-weight:700;">VOLTS 300V</td>
               <td style="font-family:var(--font-sans);">内弧下排 0–300 V</td>
               <td style="color:var(--accent-blue);font-weight:700;">× 1</td>
-              <td>60 格</td>
-              <td style="color:var(--accent-emerald-deep);font-weight:700;">5.0 V</td>
+              <td>30 格</td>
+              <td style="color:var(--accent-emerald-deep);font-weight:700;">10 V</td>
               <td>300.0 V AC/DC</td>
               <td>—</td>
               <td>±3% FS @60Hz (+1%/100Hz)*</td>
@@ -1393,7 +1393,8 @@
         </table>
       </div>
       <div style="padding: 9px 14px; background: #f8fafc; font-size: 11.5px; color: var(--ink-muted);">
-        * VOLTS 档支持 AC/DC，20Hz–1kHz 基准精度 ±3% FS @60Hz（每增加 100Hz 另加 ±1%）；电流档 @60Hz 基准精度统一为 ±2% FS，20Hz–200kHz 宽频为 REACT ±2% / LET GO ±2.5% / BURN ±2%。
+        * VOLTS 档支持 AC/DC，20Hz–1kHz 基准精度 ±3% FS @60Hz（每增加 100Hz 另加 ±1%）；电流档 @60Hz 基准精度统一为 ±2% FS，20Hz–200kHz 宽频为 REACT ±2% / LET GO ±2.5% / BURN ±2%。<br />
+        * 手册提示：DC–1Hz 指针只能跟踪到峰值 5% 以内，2–19Hz 精度不保证；以上规格仅适用于正弦波，非正弦波精度不保证。
       </div>
     </section>
 
@@ -1430,7 +1431,7 @@
     <!-- Main Workbench Grid -->
     <div class="workbench-grid">
 
-      <!-- Left Column: Range Selector + Bezel (Photo & Virtual Dial) -->
+      <!-- Left Column: Range Selector + Bezel (Virtual Dial) -->
       <div class="col-stack">
 
         <!-- Step 1: Function Select -->
@@ -1486,10 +1487,6 @@
         <!-- Step 2: Meter Bezel -->
         <section class="meter-bezel">
           <div class="bezel-topbar">
-            <div style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#f8fafc;">
-              <span>🎚️</span>
-              <span>模拟表盘直读（拖动指针、滑块或键盘 ←/→ 微调）</span>
-            </div>
             <label class="bezel-check-label" title="开启后指针滑块/拖拽将按 0.5 格步进吸附">
               <input id="chkSnapHalf" type="checkbox" />
               <span>0.5 格取整吸附</span>
@@ -1583,8 +1580,8 @@
                   <span>安规限值标准：</span>
                   <select id="selectLimitPreset" class="limit-select" aria-label="安规限值标准选择">
                     <option value="ansi_05">ANSI C101.1 (≤0.50 MIU)</option>
-                    <option value="ul_075">UL 便携设备 (≤0.75 MIU)</option>
-                    <option value="iec_35">IEC I类设备 (≤3.50 MIU)</option>
+                    <option value="ul_075">UL 便携设备 (≤0.75 MIU，非手册值)</option>
+                    <option value="iec_35">IEC I类设备 (≤3.50 MIU，非手册值)</option>
                     <option value="burn_70">BURN 灼伤限值 (≤70.0 mA)</option>
                     <option value="custom">自定义限值</option>
                     <option value="off">关闭判定</option>
@@ -1744,27 +1741,47 @@
           <!-- Panel C: Anti-Overload Dual-Range Cross-Check (Manual Section 10) -->
           <div id="panelOverloadMode" class="card-pad hidden" style="display:flex;flex-direction:column;gap:12px;">
             <div style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12px;color:#14532d;line-height:1.55;">
-              <b>防放大器过载核验助手（手册第 10 节）</b><br />
-              测试高频尖峰或非正弦波时，若仅看低档位可能因内部运放削顶而读偏。先锁定当前读数，再切高一档复测比对：两档换算一致方为有效。
+              <b>防放大器过载核验（手册第 10 节）</b><br />
+              适用于非正弦波。把峰值读数仪器（示波器）接到 OUTPUT，确定量程后切到<b>下一更高档</b>，比较<b>外接仪器</b>的读数（各档满偏均为 1 V，按量程换算后）。两档一致说明放大器未过载；不一致则已过载，必须用更高档。两次请用同一种读法（同为峰值或同为有效值）。
             </div>
 
             <div class="overload-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <div>
-                  <span style="color:var(--ink-muted);">第 1 步 · 初测基准：</span>
-                  <strong id="ovBaseText" class="font-mono-num">尚未锁定基准</strong>
-                </div>
-                <button id="btnLockOverloadBase" type="button" class="btn-ghost btn-ghost-blue">锁定当前读数为基准</button>
+              <div>
+                <span style="color:var(--ink-muted);">第 1 步 · 当前档位的外接仪器读数：</span>
+                <strong id="ovBaseText" class="font-mono-num">尚未锁定基准</strong>
               </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;">
+                <div>
+                  <label for="inputOvRead1" class="field-label">OUTPUT 处测得电压</label>
+                  <input id="inputOvRead1" type="number" step="any" min="0" class="field-input font-mono-num" placeholder="例如 0.500" />
+                </div>
+                <div>
+                  <label for="selectOvUnit1" class="field-label">单位</label>
+                  <select id="selectOvUnit1" class="field-input font-mono-num"><option value="V">V</option><option value="mV">mV</option></select>
+                </div>
+                <button id="btnLockOverloadBase" type="button" class="btn-ghost btn-ghost-blue">锁定为基准</button>
+              </div>
+
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div>
-                  <span style="color:var(--ink-muted);">第 2 步 · 现档对比：</span>
+                  <span style="color:var(--ink-muted);">第 2 步 · 高一档的外接仪器读数：</span>
                   <strong id="ovCompareText" class="font-mono-num">等待切至高一档复测</strong>
                 </div>
                 <button id="btnJumpHigherRange" type="button" class="btn-ghost">切至高一档</button>
               </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                <div>
+                  <label for="inputOvRead2" class="field-label">切档后 OUTPUT 处测得电压</label>
+                  <input id="inputOvRead2" type="number" step="any" min="0" class="field-input font-mono-num" placeholder="切档后再输入" />
+                </div>
+                <div>
+                  <label for="selectOvUnit2" class="field-label">单位</label>
+                  <select id="selectOvUnit2" class="field-input font-mono-num"><option value="V">V</option><option value="mV">mV</option></select>
+                </div>
+              </div>
+
               <div id="ovVerdictBanner" style="padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid var(--border-light);font-weight:600;color:var(--ink-secondary);">
-                请先点击「锁定当前读数为基准」，随后切高一档并读取复测值。
+                请先在当前档位输入外接仪器读数并锁定为基准。
               </div>
             </div>
           </div>
@@ -1782,7 +1799,7 @@
       'use strict';
 
       // =========================================================================
-      // 1. Official Simpson 228 Configuration (Manual Part 06-115537 Ed.8)
+      // 1. Official Simpson 228 Configuration (Manual Part 06-115537)
       // =========================================================================
       const RANGES = {
         volts_300: {
@@ -1796,9 +1813,9 @@
           dialMax: 300,
           multiplier: 1,
           fullScale: 300,
-          totalDivs: 60,
+          totalDivs: 30,
           majorStep: 50,
-          divsPerMajor: 10,
+          divsPerMajor: 5,
           decimals: 1,
           rawDecimals: 1,
           accuracy60HzPct: 3,
@@ -1957,8 +1974,8 @@
 
       const LIMIT_PRESETS = {
         ansi_05: { label: 'ANSI C101.1 (≤0.50 MIU)', limit: 0.5, unit: 'MIU' },
-        ul_075:  { label: 'UL 便携设备 (≤0.75 MIU)', limit: 0.75, unit: 'MIU' },
-        iec_35:  { label: 'IEC I类设备 (≤3.50 MIU)', limit: 3.5, unit: 'MIU' },
+        ul_075:  { label: 'UL 便携设备 (≤0.75 MIU，非手册值)', limit: 0.75, unit: 'MIU' },
+        iec_35:  { label: 'IEC I类设备 (≤3.50 MIU，非手册值)', limit: 3.5, unit: 'MIU' },
         burn_70: { label: 'BURN 灼伤限值 (≤70.0 mA)', limit: 70.0, unit: 'mA' }
       };
 
@@ -2181,10 +2198,10 @@
 
         drawScaleTrack({
           r: 116, side: 'up', color: '#dc2626', isActive: activePeak === 'peak42',
-          totalTicks: 42, tickFrac: (i) => ((i * 0.1) * 0.707) / 3,
-          isMajor: (i) => i % 5 === 0, isMed: () => false,
+          totalTicks: 84, tickFrac: (i) => ((i * 0.05) * 0.707) / 3,
+          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
           labelFor: (i) => {
-            const v = i * 0.1;
+            const v = i * 0.05;
             if (i === 0) return '0';
             if (v === 0.5) return '.5';
             return v.toFixed(1);
@@ -2194,9 +2211,9 @@
 
         drawScaleTrack({
           r: 116, side: 'down', color: activeMain === 'volts300' ? '#4338ca' : '#1f2937',
-          isActive: activeMain === 'volts300', totalTicks: 60,
-          isMajor: (i) => i % 10 === 0, isMed: (i) => i % 5 === 0,
-          labelFor: (i) => (i === 0 ? '0' : String(i * 5)),
+          isActive: activeMain === 'volts300', totalTicks: 30,
+          isMajor: (i) => i % 5 === 0, isMed: () => false,
+          labelFor: (i) => (i === 0 ? '0' : String(i * 10)),
           labelOffset: 9.5, fontSize: 9.5
         });
 
@@ -2278,11 +2295,10 @@
       function evaluateCompliance(v) {
         const cfg = v.cfg;
         if (!cfg.isMiu && cfg.id === 'volts_300') {
-          const isHigh = v.trueVal > 250;
           return {
             mode: 'volts',
-            pass: !isHigh,
-            text: isHigh ? '高压预警 (>250V)' : '市电电压监测',
+            pass: true,
+            text: '电压监测：与设备预期值比对',
             ratio: Math.min(100, (v.trueVal / 300) * 100),
             limitLabel: 'VOLTS 0–300V 监测'
           };
@@ -2317,12 +2333,25 @@
           };
         }
 
+        if (state.limitPreset === 'ansi_05' && cfg.isMiu && state.response === 'LET GO') {
+          return {
+            mode: 'mismatch',
+            pass: null,
+            text: '0.5 MIU 限值按 REACT. 网络测量，请切到 REACT.',
+            ratio: 0,
+            limitLabel: label
+          };
+        }
+
         const ratio = (v.trueVal / limitVal) * 100;
         const pass = v.trueVal <= limitVal + 1e-9;
+        // 读数与限值之差落在仪表精度 (±2% FS) 内时，不能断言合格/超限
+        const marginal = Math.abs(v.trueVal - limitVal) <= v.tolVal60 + 1e-9;
         return {
           mode: 'active',
           pass,
-          text: pass ? '合格 PASS' : '超限 FAIL',
+          marginal,
+          text: marginal ? '临界 · 在仪表误差内，需复核' : (pass ? '合格 PASS' : '超限 FAIL'),
           ratio,
           limitVal,
           limitUnit,
@@ -2406,12 +2435,12 @@
         document.getElementById('inputCustomLimit').classList.toggle('hidden', state.limitPreset !== 'custom');
 
         if (comp.mode === 'active') {
-          statusBadge.className = comp.pass ? 'badge-pass' : 'badge-fail';
+          statusBadge.className = (comp.pass && !comp.marginal) ? 'badge-pass' : 'badge-fail';
           statusBadge.textContent = comp.text;
           primaryEl.classList.toggle('is-fail', !comp.pass);
           const pct = Math.min(100, comp.ratio);
           fillEl.style.width = `${pct.toFixed(1)}%`;
-          fillEl.className = `limit-fill ${!comp.pass ? 'fail' : (pct >= 75 ? 'warn' : '')}`;
+          fillEl.className = `limit-fill ${!comp.pass ? 'fail' : ((pct >= 75 || comp.marginal) ? 'warn' : '')}`;
           ratioEl.textContent = `占限值 ${comp.ratio.toFixed(1)}%`;
         } else if (comp.mode === 'volts') {
           statusBadge.className = comp.pass ? 'badge-info-dark' : 'badge-fail';
@@ -2575,6 +2604,12 @@
         renderOverloadPanel(v);
       }
 
+      function readOvInput(valId, unitId) {
+        const n = parseFloat(document.getElementById(valId).value);
+        if (!Number.isFinite(n) || n <= 0) return null;
+        return document.getElementById(unitId).value === 'mV' ? n / 1000 : n;
+      }
+
       function renderOverloadPanel(v) {
         const baseEl = document.getElementById('ovBaseText');
         const compEl = document.getElementById('ovCompareText');
@@ -2584,45 +2619,55 @@
         btnJump.disabled = !v.cfg.higherRange;
         btnJump.style.opacity = v.cfg.higherRange ? '1' : '0.4';
 
+        function verdict(bg, color, text) {
+          verdictEl.style.background = bg;
+          verdictEl.style.color = color;
+          verdictEl.textContent = text;
+        }
+
         if (!state.overloadBase) {
           baseEl.textContent = '尚未锁定基准';
           compEl.textContent = '等待切至高一档复测';
-          verdictEl.style.background = '#ffffff';
-          verdictEl.style.color = 'var(--ink-secondary)';
-          verdictEl.textContent = '请先锁定当前档位实测值，再切高一档复测（手册第 10 节）。';
+          verdict('#ffffff', 'var(--ink-secondary)', '请先在当前档位输入外接仪器读数并锁定为基准（手册第 10 节）。');
           return;
         }
 
         const b = state.overloadBase;
-        baseEl.textContent = `${b.shortLabel} = ${b.val.toFixed(4)} ${b.unit}`;
-        compEl.textContent = `${v.cfg.shortLabel} = ${formatClean(v.trueVal, v.cfg.decimals)} ${v.cfg.shortUnit}`;
+        const baseCfg = RANGES[b.rangeId];
+        baseEl.textContent = `${b.shortLabel}：${b.vOut.toFixed(4)} V → ${b.val.toFixed(4)} ${b.unit}`;
 
-        if (b.rangeId === v.cfg.id) {
-          verdictEl.style.background = '#eff6ff';
-          verdictEl.style.color = '#1e40af';
-          verdictEl.textContent = v.cfg.higherRange
-            ? `已锁定基准。请点击右侧「切至高一档 (${RANGES[v.cfg.higherRange].shortLabel})」并调整指针到复测读数。`
-            : '当前已是最高档位。';
+        const v2 = readOvInput('inputOvRead2', 'selectOvUnit2');
+        const onOtherRange = v.cfg.id !== b.rangeId;
+        const conv2 = (v2 !== null && onOtherRange) ? v2 * v.cfg.fullScale : null;
+        compEl.textContent = conv2 !== null
+          ? `${v.cfg.shortLabel}：${v2.toFixed(4)} V → ${conv2.toFixed(4)} ${v.cfg.shortUnit}`
+          : '等待切至高一档复测';
+
+        if (!baseCfg.higherRange) {
+          verdict('#fffbeb', '#92400e', '基准档已是最高档，没有更高档可比对。');
+          return;
+        }
+        if (!onOtherRange) {
+          verdict('#eff6ff', '#1e40af', `已锁定基准。请点击「切至高一档」(${RANGES[baseCfg.higherRange].shortLabel})，再输入该档 OUTPUT 处的外接仪器读数。`);
+          return;
+        }
+        if (v.cfg.id !== baseCfg.higherRange) {
+          verdict('#fffbeb', '#92400e', `请切到基准档的下一更高档（${RANGES[baseCfg.higherRange].shortLabel}）进行比对。`);
+          return;
+        }
+        if (conv2 === null) {
+          verdict('#eff6ff', '#1e40af', '请输入高一档的外接仪器读数（>0）。');
           return;
         }
 
-        if (b.unit !== v.cfg.shortUnit) {
-          verdictEl.style.background = '#fffbeb';
-          verdictEl.style.color = '#92400e';
-          verdictEl.textContent = '基准单位与当前档位不同，请在 MIU 同类电流档间比较。';
-          return;
-        }
-
-        const denom = Math.max(1e-6, Math.max(b.val, v.trueVal));
-        const diffPct = (Math.abs(v.trueVal - b.val) / denom) * 100;
+        const diffPct = (Math.abs(conv2 - b.val) / Math.max(1e-9, Math.max(conv2, b.val))) * 100;
+        // OUTPUT 精度 2% of reading @60Hz，两次读数合并约 4%；宽频时手册允许 2.5%–3%，合并约 6%
         if (diffPct <= 4.0) {
-          verdictEl.style.background = '#ecfdf5';
-          verdictEl.style.color = '#065f46';
-          verdictEl.textContent = `✅ 未过载：两档偏差 ${diffPct.toFixed(1)}%（≤4% FS 正常误差范围），初测读数准确可信。`;
+          verdict('#ecfdf5', '#065f46', `✅ 两档换算一致（偏差 ${diffPct.toFixed(1)}%，≤4%），放大器未过载，低档读数有效。`);
+        } else if (diffPct <= 6.0) {
+          verdict('#fffbeb', '#92400e', `⚠️ 偏差 ${diffPct.toFixed(1)}%，介于 4%–6%：若含宽频成分可能仍在 OUTPUT 精度内，请结合频率成分和示波器读数复核。`);
         } else {
-          verdictEl.style.background = '#fff1f2';
-          verdictEl.style.color = '#9f1239';
-          verdictEl.textContent = `⚠️ 疑似放大器过载：两档偏差达 ${diffPct.toFixed(1)}%！请舍弃低档读数，改用高档位 (${v.cfg.shortLabel}) 重新测试。`;
+          verdict('#fff1f2', '#9f1239', `⚠️ 疑似放大器过载：两档偏差达 ${diffPct.toFixed(1)}%。请舍弃低档读数，改用更高档 (${v.cfg.shortLabel}) 重测。`);
         }
       }
 
@@ -2670,7 +2715,7 @@
       }
 
       // =========================================================================
-      // 9. Event Wiring
+      // 10. Event Wiring
       // =========================================================================
       document.querySelectorAll('.range-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2736,15 +2781,25 @@
       });
 
       document.getElementById('btnLockOverloadBase').addEventListener('click', () => {
-        const v = getComputedValues();
+        const cfg = RANGES[state.rangeId];
+        if (!cfg.hasOutput) {
+          showToast('VOLTS 档没有 OUTPUT 输出，请切到 SHOCK 或 BURN 档', 'warn');
+          return;
+        }
+        const vOut = readOvInput('inputOvRead1', 'selectOvUnit1');
+        if (vOut === null) {
+          showToast('请先输入外接仪器在当前档位的读数（>0）', 'warn');
+          return;
+        }
         state.overloadBase = {
-          rangeId: v.cfg.id,
-          shortLabel: v.cfg.shortLabel,
-          val: v.trueVal,
-          unit: v.cfg.shortUnit
+          rangeId: cfg.id,
+          shortLabel: cfg.shortLabel,
+          vOut,
+          val: vOut * cfg.fullScale,
+          unit: cfg.shortUnit
         };
         renderAll();
-        showToast(`已锁定初测基准：${v.cfg.shortLabel} = ${formatClean(v.trueVal, v.cfg.decimals)} ${v.cfg.shortUnit}`);
+        showToast(`已锁定基准：${cfg.shortLabel} = ${(vOut * cfg.fullScale).toFixed(4)} ${cfg.shortUnit}`);
       });
 
       document.getElementById('btnJumpHigherRange').addEventListener('click', () => {
@@ -2755,7 +2810,11 @@
         const nextCfg = RANGES[cur.higherRange];
         state.deflection = clampDeflection(curVal / nextCfg.fullScale);
         renderAll();
-        showToast(`已切换至高一档 ${nextCfg.shortLabel}`);
+        showToast(`已切换至高一档 ${nextCfg.shortLabel}，请输入该档 OUTPUT 读数`);
+      });
+
+      ['inputOvRead2', 'selectOvUnit2'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => renderOverloadPanel(getComputedValues()));
       });
 
       document.getElementById('chkSnapHalf').addEventListener('change', (e) => {
